@@ -83,7 +83,7 @@ window.OKAYU_DATA = {
 
   // 料金
   prices: [
-    { group: "カット", name: "カット（社会人）", badge: "", detail: "カット＋シャンプーブロー込み", price: "¥6,600", duration: "1時間半" },
+    { group: "カット", name: "カット（社会人）", badge: "", detail: "カット＋シャンプーブロー込み", price: "¥6,000", duration: "1時間半" },
     { group: "カット", name: "カット（学生）", badge: "", detail: "カット＋シャンプーブロー込み", price: "¥5,000", duration: "1時間半" },
     { group: "カット", name: "前髪カット", badge: "", detail: "前髪のみのカット", price: "¥1,100", duration: "" },
     { group: "カット", name: "メンテナンスカット", badge: "", detail: "毛先の整え・量の調整", price: "¥3,300", duration: "" },
