@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ご予約空き状況 | Okayu（SLASH本店・姫路）</title>
+<meta name="description" content="姫路・SLASH本店のブリーチ特化美容師 Okayu のご予約空き状況。黒染め・暗染め履歴からのハイトーン、他店で断られた髪のご相談もどうぞ。">
+<link rel="canonical" href="https://okayu-hair.jp/">
+<meta property="og:url" content="https://okayu-hair.jp/">
+<meta property="og:title" content="ご予約空き状況 | Okayu（SLASH本店・姫路）">
+<meta property="og:description" content="姫路・SLASH本店のブリーチ特化美容師 Okayu のご予約空き状況。空き状況は変動します。載っていない日時もご希望を送っていただければ確認します。">
+<meta name="theme-color" content="#DCE8F7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho:wght@500;600&family=Noto+Serif+SC:wght@500;600&family=Noto+Serif+KR:wght@500;600&family=Noto+Sans+SC:wght@500;700&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20261212v">
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <div class="hero-top">
+      <p class="wordmark">OKAYU</p>
+      <p class="hero-place">HIMEJI — SLASH</p>
+    </div>
+    <nav class="lang-switch" id="lang-switch" aria-label="Language">
+      <button type="button" class="lang-btn is-active" data-lang="ja">日本語</button>
+      <button type="button" class="lang-btn" data-lang="en">English</button>
+      <button type="button" class="lang-btn" data-lang="zh">中文</button>
+      <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+    </nav>
+
+    <p class="eyebrow">— Bleach &amp; High-tone, by appointment</p>
+    <h1 class="hero-title" aria-label="Color that fades beautifully."><span class="ht-line">COLOR THAT</span><span class="ht-line ht-italic">fades</span><span class="ht-line">BEAUTIFULLY.</span></h1>
+    <p class="hero-subtitle" data-i18n-html="heroSubtitle"><span class="nb">色落ちまで、</span><span class="nb">綺麗に。</span></p>
+    <p class="hero-jp" data-i18n="heroJp">ご予約空き状況</p>
+    <p class="hero-lead" data-i18n="heroLead">姫路・SLASH本店のブリーチ特化美容師、Okayuです。黒染め・暗染め履歴からのハイトーン、他店で断られた髪のご相談もどうぞ。</p>
+
+    
+    </header>
+  <nav class="tabs" aria-label="ページ内タブ" data-i18n-aria="tabsAria">
+    <button type="button" class="tab is-active" data-tab="availability" data-i18n="tabAvailability">空き状況</button>
+    <button type="button" class="tab" data-tab="styles" data-i18n="tabStyles">施術スタイル</button>
+    <button type="button" class="tab" data-tab="price" data-i18n="tabPrice">料金</button>
+    <button type="button" class="tab" data-tab="access" data-i18n="tabAccess">アクセス</button>
+    <button type="button" class="tab" data-tab="flow" data-i18n="tabFlow">施術の流れ</button>
+  </nav>
+  <div class="hero-rest">
+    
+
+    <ul class="hero-points">
+      <li><span class="num">01</span><span data-i18n="heroPoint1">完全マンツーマン</span></li>
+      <li><span class="num">02</span><span data-i18n="heroPoint2">プレカウンセリングあり</span></li>
+      <li><span class="num">03</span><span data-i18n="heroPoint3">複雑履歴・ハイトーン対応</span></li>
+    </ul>
+    <p class="hero-sub" data-i18n="heroSub">ブリーチはもちろん、カットのみ・ブリーチなしカラーも大歓迎です。</p>
+
+    <div class="hero-cta">
+      <a class="btn btn-ink" href="#calendar-card" data-i18n="heroCtaCalendar">空き状況を見る</a>
+      <button type="button" class="btn btn-line-solid" data-goto="availability" data-i18n="heroCtaRequest">希望を送る</button>
+    </div>
+    <p class="hero-note" data-i18n="heroNote">このページはご希望の送信用です。ご予約はOkayuからの返信をもって確定します。</p>
+    </div>
+
+  <main>
+    <!-- 空き状況 -->
+    <section class="panel" id="panel-availability">
+      <div class="section" id="calendar-card">
+        <div class="sec-head">
+          <p class="sec-index">/ 01</p>
+          <p class="eyebrow">— Availability</p>
+          <h2 data-i18n="calTitle">空き状況カレンダー</h2>
+        </div>
+        <p class="updated-note" id="updated-note"></p>
+        <p data-i18n="calIntro">日付をタップすると、その日の空き状況が下に表示されます。</p>
+        <ul class="legend">
+          <li><span class="mark mark-bleach">◎</span> <span data-i18n="legendBleach">ブリーチ可能（直近の空き枠）</span></li>
+          <li><span class="mark mark-open">◯</span> <span data-i18n="legendOpen">空きあり（直近の空き枠）</span></li>
+          <li><span class="mark mark-consult">△</span> <span data-i18n="legendConsult">基本的にはカット・トリートメントのみ（要相談）</span></li>
+          <li><span class="mark mark-consultable" data-i18n="consultableLabel">相談可</span> <span data-i18n="legendConsultable">空き状況は変動するため、ご希望を受け付けています</span></li>
+          <li data-i18n="legendClosed">定休日：第2・第4月曜日</li>
+          <li data-i18n="legendNewYear">年末年始休み：12/31〜1/5</li>
+        </ul>
+        <div id="calendar"></div>
+        <p class="note" data-i18n="calNote">◎◯△は直近の空き枠です。空き状況は変動します。載っていない日時も「相談可」の日からご希望を送っていただければ、空きを確認して返信します。</p>
+        <div class="day-detail" id="day-detail">
+          <p class="day-detail-empty" data-i18n="dayDetailEmpty">日付をタップすると、その日の空き状況がここに表示されます。</p>
+        </div>
+      </div>
+
+      <div class="section" id="form-card">
+        <div class="sec-head">
+          <p class="sec-index">/ 02</p>
+          <p class="eyebrow">— Request</p>
+          <h2 data-i18n="formTitle">ご希望を送る</h2>
+        </div>
+        <p data-i18n="formIntro">このページはご希望の送信用です。ご予約はOkayuからの返信をもって確定します。入力すると送信用の文面が自動で作成されます。あとは公式LINEのボタンを押すだけ。文面が入った状態でトークが開きます。</p>
+        <p class="note line-lang-note" id="line-lang-note" hidden></p>
+
+        <form id="request-form" novalidate>
+          <div class="field">
+            <label for="f-name"><span class="field-num">01</span><span data-i18n="fName">お名前</span></label>
+            <input type="text" id="f-name" autocomplete="name" placeholder="例）山田 花子" data-i18n-ph="phName">
+          </div>
+          <div class="field">
+            <label for="f-furigana"><span class="field-num">02</span><span data-i18n="fFurigana">フリガナ</span></label>
+            <input type="text" id="f-furigana" placeholder="例）ヤマダ ハナコ" data-i18n-ph="phFurigana">
+          </div>
+          <div class="field">
+            <label for="f-phone"><span class="field-num">03</span><span data-i18n="fPhone">電話番号</span></label>
+            <input type="tel" id="f-phone" autocomplete="tel" placeholder="例）090-0000-0000" data-i18n-ph="phPhone">
+          </div>
+
+          <p class="note" data-i18n="hopeNote1">希望日時は、第4希望くらいまで送っていただくとご希望に添いやすいです。ブリーチメニューは長時間施術（4時間半〜5時間）になります。そのため、直前のご予約は難しい場合があります。お早めのご連絡がおすすめです。</p>
+
+          <div class="field">
+            <label for="hope-1"><span class="field-num">04</span><span data-i18n="hope1Label">希望日時・第1希望</span></label>
+            <p class="hope-set-summary" id="hope-set-summary" hidden></p>
+            <select id="hope-1" class="hope-select" data-index="0"></select>
+            <div class="hope-date-spec" data-index="0" hidden>
+              <input type="date" id="hope-date-1" class="hope-date" data-index="0" aria-label="第1希望の日付" data-i18n-aria="hopeDateAria" data-i18n-n="1">
+              <select id="hope-time-1" class="hope-time" data-index="0" aria-label="第1希望の開始時刻" data-i18n-aria="hopeTimeAria" data-i18n-n="1"></select>
+              <p class="hope-date-error" data-index="0" hidden></p>
+            </div>
+            <input type="text" id="hope-free-1" class="hope-free" data-index="0" placeholder="その他の希望日時（例）12/24の午後など" data-i18n-ph="phHopeFree">
+          </div>
+          <p class="note" data-i18n="hopeNote2">直近の空き枠から選ぶか、「日付を指定する」でご希望の日付と開始時刻を選んでください。同じ日時は1つだけ選べます。定休日（第2・第4月曜日）と年末年始休みは選べません。</p>
+
+          <div class="field">
+            <label for="hope-2" data-i18n="hope2Label">第2希望</label>
+            <select id="hope-2" class="hope-select" data-index="1"></select>
+            <div class="hope-date-spec" data-index="1" hidden>
+              <input type="date" id="hope-date-2" class="hope-date" data-index="1" aria-label="第2希望の日付" data-i18n-aria="hopeDateAria" data-i18n-n="2">
+              <select id="hope-time-2" class="hope-time" data-index="1" aria-label="第2希望の開始時刻" data-i18n-aria="hopeTimeAria" data-i18n-n="2"></select>
+              <p class="hope-date-error" data-index="1" hidden></p>
+            </div>
+            <input type="text" id="hope-free-2" class="hope-free" data-index="1" placeholder="その他の希望日時（例）12/24の午後など" data-i18n-ph="phHopeFree">
+          </div>
+          <div class="field">
+            <label for="hope-3" data-i18n="hope3Label">第3希望</label>
+            <select id="hope-3" class="hope-select" data-index="2"></select>
+            <div class="hope-date-spec" data-index="2" hidden>
+              <input type="date" id="hope-date-3" class="hope-date" data-index="2" aria-label="第3希望の日付" data-i18n-aria="hopeDateAria" data-i18n-n="3">
+              <select id="hope-time-3" class="hope-time" data-index="2" aria-label="第3希望の開始時刻" data-i18n-aria="hopeTimeAria" data-i18n-n="3"></select>
+              <p class="hope-date-error" data-index="2" hidden></p>
+            </div>
+            <input type="text" id="hope-free-3" class="hope-free" data-index="2" placeholder="その他の希望日時（例）12/24の午後など" data-i18n-ph="phHopeFree">
+          </div>
+          <div class="field">
+            <label for="hope-4" data-i18n="hope4Label">第4希望</label>
+            <select id="hope-4" class="hope-select" data-index="3"></select>
+            <div class="hope-date-spec" data-index="3" hidden>
+              <input type="date" id="hope-date-4" class="hope-date" data-index="3" aria-label="第4希望の日付" data-i18n-aria="hopeDateAria" data-i18n-n="4">
+              <select id="hope-time-4" class="hope-time" data-index="3" aria-label="第4希望の開始時刻" data-i18n-aria="hopeTimeAria" data-i18n-n="4"></select>
+              <p class="hope-date-error" data-index="3" hidden></p>
+            </div>
+            <input type="text" id="hope-free-4" class="hope-free" data-index="3" placeholder="その他の希望日時（例）12/24の午後など" data-i18n-ph="phHopeFree">
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="menu-label"><span class="field-num">05</span><span data-i18n="menuLabel">希望メニュー（複数可）</span></span>
+            <div class="menu-pills" id="menu-pills" role="group" aria-labelledby="menu-label"></div>
+            <p class="note duration-note" data-i18n-html="menuNote">所要時間の目安<br>1ブリーチ：4時間半〜5時間<br>カット・トリートメント：各1時間半<br>ブリーチなしカラー：2時間<br>カット＋カラー（ブリーチなし）：2時間半〜3時間<br>詳しくは「料金」「施術の流れ」タブをご覧ください。</p>
+          </div>
+
+          <div class="field">
+            <span class="field-label"><span class="field-num">06</span><span data-i18n="histLabel">髪の履歴チェック</span></span>
+            <p class="note" data-i18n="histNote">分かる範囲でOKです。履歴を先に送っていただくと、ブリーチの計画や料金のご案内がスムーズになります。</p>
+
+            <div class="hist-group" data-hist="darkDye">
+              <p class="hist-q" data-i18n="histDarkDyeQ">黒染め・暗いカラーの履歴</p>
+              <div class="hist-pills">
+                <label class="hist-pill"><input type="radio" name="hist-darkDye" value="あり"><span data-i18n="histYes">あり</span></label>
+                <label class="hist-pill"><input type="radio" name="hist-darkDye" value="なし"><span data-i18n="histNo">なし</span></label>
+                <label class="hist-pill"><input type="radio" name="hist-darkDye" value="わからない"><span data-i18n="histUnknown">わからない</span></label>
+              </div>
+            </div>
+
+            <div class="hist-group" data-hist="straight">
+              <p class="hist-q" data-i18n="histStraightQ">縮毛矯正・ストレート履歴</p>
+              <div class="hist-pills">
+                <label class="hist-pill"><input type="radio" name="hist-straight" value="あり"><span data-i18n="histYes">あり</span></label>
+                <label class="hist-pill"><input type="radio" name="hist-straight" value="なし"><span data-i18n="histNo">なし</span></label>
+                <label class="hist-pill"><input type="radio" name="hist-straight" value="わからない"><span data-i18n="histUnknown">わからない</span></label>
+              </div>
+            </div>
+
+            <div class="hist-group" data-hist="selfColor">
+              <p class="hist-q" data-i18n="histSelfColorQ">セルフカラー（市販のカラー剤）</p>
+              <div class="hist-pills">
+                <label class="hist-pill"><input type="radio" name="hist-selfColor" value="したことがある"><span data-i18n="histSelfYes">したことがある</span></label>
+                <label class="hist-pill"><input type="radio" name="hist-selfColor" value="ない"><span data-i18n="histSelfNo">ない</span></label>
+              </div>
+            </div>
+
+            <div class="hist-group" data-hist="uneven">
+              <p class="hist-q" data-i18n="histUnevenQ">ムラ・色のばらつき</p>
+              <div class="hist-pills">
+                <label class="hist-pill"><input type="radio" name="hist-uneven" value="気になる"><span data-i18n="histUnevenYes">気になる</span></label>
+                <label class="hist-pill"><input type="radio" name="hist-uneven" value="気にならない"><span data-i18n="histUnevenNo">気にならない</span></label>
+              </div>
+            </div>
+
+            <div class="hist-group" data-hist="bleachCount">
+              <p class="hist-q" data-i18n="histBleachCountQ">過去のブリーチ回数</p>
+              <div class="hist-pills">
+                <label class="hist-pill"><input type="radio" name="hist-bleachCount" value="0回"><span data-i18n="histBleach0">0回</span></label>
+                <label class="hist-pill"><input type="radio" name="hist-bleachCount" value="1回"><span data-i18n="histBleach1">1回</span></label>
+                <label class="hist-pill"><input type="radio" name="hist-bleachCount" value="2回以上"><span data-i18n="histBleach2">2回以上</span></label>
+                <label class="hist-pill"><input type="radio" name="hist-bleachCount" value="わからない"><span data-i18n="histUnknown">わからない</span></label>
+              </div>
+            </div>
+
+            <label for="f-history" class="hist-detail-label" data-i18n="histDetailLabel">履歴の詳細（任意）</label>
+            <textarea id="f-history" rows="3" placeholder="例）黒染め1回（半年前）、パーマなし など" data-i18n-ph="phHistory"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="f-contact"><span class="field-num">07</span><span data-i18n="fContact">連絡先</span></label>
+            <input type="text" id="f-contact" placeholder="例）LINE / Instagram @〜 など" data-i18n-ph="phContact">
+          </div>
+
+          <div class="field">
+            <label for="f-remarks"><span class="field-num">08</span><span data-i18n="fRemarks">備考・ご相談</span></label>
+            <textarea id="f-remarks" rows="4" placeholder="キャンセル待ちのご希望などもこちらへ" data-i18n-ph="phRemarks"></textarea>
+          </div>
+
+          <p class="form-error" id="form-error" hidden></p>
+          <p class="policy-form-link"><a href="cancel.html" data-i18n="policyFormLink">ご予約前にキャンセルポリシーをご確認ください</a></p>
+          <button type="submit" class="btn btn-ink btn-large" data-i18n="submitBtn">送信用の文面を作成する →</button>
+          <p class="note center" data-i18n="formNote">※ これは「ご希望の送信」です。ご予約は、Okayuからの返信をもって確定します。</p>
+        </form>
+
+        <div class="generated" id="generated" hidden>
+          <h3 data-i18n="generatedTitle">文面ができました</h3>
+          <p id="generated-lead" data-i18n="generatedLeadLine">下のボタンを押すだけでOKです。文面が入力された状態で公式LINEのトークが開くので、そのまま送信してください。</p>
+          <textarea id="generated-text" rows="10" readonly></textarea>
+          <a class="btn btn-line btn-large" id="line-send" href="#" target="_blank" rel="noopener" hidden data-i18n="lineSendBtn">公式LINEでこの文面を送る</a>
+          <button type="button" class="btn btn-ink btn-large" id="copy-btn" data-i18n="copyBtn">文面をコピー</button>
+          <p class="copy-status" id="copy-status" aria-live="polite"></p>
+          <p class="note" id="copy-note" data-i18n="copyNote">※ 文面が入っていなかった場合のために、コピーも自動で済ませてあります。そのときは入力欄を長押しして「貼り付け」してください。</p>
+          <p class="note" data-i18n="dmNote">InstagramのDMで送りたい方は、［文面をコピー］して貼り付けてください。</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head">
+          <p class="sec-index">/ 03</p>
+          <p class="eyebrow">— Questions</p>
+          <h2 data-i18n="faqTitle">よくあるご質問</h2>
+        </div>
+        <div id="faq-list"></div>
+      </div>
+    </section>
+
+    <!-- 料金 -->
+    <!-- 施術スタイル -->
+  <section class="panel" id="panel-styles" hidden>
+    <div class="section photos" id="photos-section">
+    <div class="sec-head">
+      <p class="sec-index">/ 04</p>
+      <p class="eyebrow">— Hair Archive</p>
+      <h2 data-i18n="photosTitle">施術スタイル</h2>
+    </div>
+        <figure class="hero-photo">
+      <img src="photos/blonde-v3.jpg" alt="抜きっぱなしブロンドの施術スタイル" data-i18n-alt="heroPhotoAlt" loading="eager">
+      <figcaption><span>No. 01</span> <span data-i18n="heroPhotoCaption">抜きっぱなしブロンド</span></figcaption>
+    </figure>
+    <p class="note" data-i18n-html="photosNoteHtml">写真をタップすると、Instagramの投稿が開きます。最新のスタイルはInstagram <a href="https://www.instagram.com/okayu_okayu_/" target="_blank" rel="noopener">@okayu_okayu_</a> でもご覧いただけます。</p>
+    <p class="fade-intro" data-i18n="fadeIntro">Okayuのカラーは、仕上がりだけでなく「色落ちの過程も綺麗に見える」ことを考えて設計しています。各写真の下に、色落ち後の色味の目安を載せています。色落ちの好みがあれば、カウンセリングで教えてください。</p>
+    <div id="photo-groups"></div>
+
+    <div class="ba-block" id="ba-block">
+      <h3 class="ba-title">Before / After</h3>
+      <p class="note" id="ba-intro"></p>
+      <div id="ba-slider-wrap"></div>
+      <h4 class="ba-reels-title" data-i18n="baReelsTitle">施術の様子はリールで</h4>
+      <div class="reel-cards" id="reel-cards"></div>
+    </div>
+  </div>
+    </section>
+
+    <section class="panel" id="panel-price" hidden>
+      <div class="section">
+        <div class="sec-head">
+          <p class="sec-index">/ 05</p>
+          <p class="eyebrow">— Price Menu</p>
+          <h2 data-i18n="priceTitle">料金</h2>
+        </div>
+        <p data-i18n="priceIntro">ブリーチメニューは、ケアブリーチ＋トリートメント込みの料金です。髪の状態に合わせて当日ご相談ください。</p>
+        <div id="price-list"></div>
+        <div id="price-notes"></div>
+
+        <div class="guide-block" id="bleach-guide">
+          <h3 class="guide-title" data-i18n="guideTitle">ブリーチ回数の目安ガイド</h3>
+          <p id="guide-intro"></p>
+          <div id="guide-rows"></div>
+          <div id="guide-notes"></div>
+          <div class="guide-links" id="guide-links"></div>
+        </div>
+
+        <div class="cta-box">
+          <p data-i18n="priceCtaText">まずは空き状況をご確認ください。</p>
+          <button type="button" class="btn btn-ink" data-goto="availability" data-i18n="priceCtaBtn">空き状況を見て希望を送る →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- アクセス -->
+    <section class="panel" id="panel-access" hidden>
+      <div class="section">
+        <div class="sec-head">
+          <p class="sec-index">/ 06</p>
+          <p class="eyebrow">— Access</p>
+          <h2 data-i18n="accessTitle">アクセス</h2>
+        </div>
+        <div id="access-body"></div>
+        <div class="cta-box">
+          <p data-i18n="accessCtaText">ご予約・ご相談は公式LINEまたはInstagramのDMからお願いします。</p>
+          <div class="btn-row">
+            <a class="btn btn-line" id="access-line" href="#" target="_blank" rel="noopener">公式LINE</a>
+            <a class="btn btn-outline" id="access-instagram" href="#" target="_blank" rel="noopener">Instagram @okayu_okayu_</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 施術の流れ -->
+    <section class="panel" id="panel-flow" hidden>
+      <div class="section">
+        <div class="sec-head">
+          <p class="sec-index">/ 07</p>
+          <p class="eyebrow">— Flow</p>
+          <h2 data-i18n="flowTitle">施術の流れ</h2>
+        </div>
+        <p data-i18n="flowIntro">ご希望を送ってからご来店までの流れです。</p>
+        <ol class="flow-steps" id="flow-steps"></ol>
+        <h3 data-i18n="durationsTitle">所要時間の目安</h3>
+        <dl class="durations" id="durations"></dl>
+        <p class="note" data-i18n="flowNote1">※ 髪の履歴や長さにより前後します。当日は余裕を持ってお越しください。</p>
+        <p class="note" data-i18n="flowNote2">※ ブリーチは長時間施術のため、直前のご予約は難しい場合があります。</p>
+        <div class="cta-box">
+          <button type="button" class="btn btn-ink" data-goto="availability" data-i18n="flowCtaBtn">空き状況を見て希望を送る →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer-mark">OKAYU</p>
+    <p class="footer-sub">Bleach &amp; High-tone — Himeji</p>
+    <p><a id="footer-instagram" href="#" target="_blank" rel="noopener">@okayu_okayu_</a>（Instagram）</p>
+    <p>SLASH — HIMEJI</p>
+    <p data-i18n="footerShop">Okayu（SLASH本店・姫路）</p>
+    <p id="footer-updated"></p>
+  </footer>
+</div>
+
+<script src="data.js?v=20261212v"></script>
+<script src="i18n.js?v=20261212v"></script>
+<script src="app.js?v=20261212v"></script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>空き状況の編集 | Okayu</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif; color: #26303D; background: #E9EEF6 url("bg-holo-v1.jpg") center top / cover fixed no-repeat; }
+  .wrap { max-width: 540px; margin: 0 auto; padding: 20px 14px 60px; }
+  h1 { font-size: 22px; letter-spacing: 0.08em; margin: 6px 0 4px; }
+  .sub { color: #5A6B7D; font-size: 13.5px; margin: 0 0 16px; line-height: 1.7; }
+  .card { background: rgba(255,255,255,0.88); border-radius: 16px; padding: 18px 16px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(69,104,141,0.10); }
+  .month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .month-nav b { font-size: 18px; letter-spacing: 0.06em; }
+  .nav-btn { border: 1px solid #B9C9DC; background: #fff; border-radius: 999px; padding: 10px 18px; font-size: 15px; font-weight: 700; color: #33506F; }
+  .nav-btn:disabled { opacity: 0.35; }
+  .week, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .week div { text-align: center; font-size: 12px; color: #5A6B7D; padding: 4px 0; }
+  .week .sun { color: #C0392B; } .week .sat { color: #33506F; }
+  .day { border: 1px solid #DCE4EF; background: #fff; border-radius: 10px; min-height: 58px; padding: 5px 2px; font-size: 15px; font-weight: 700; color: #26303D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .day small { font-size: 11px; font-weight: 700; }
+  .day.blank { border: none; background: none; }
+  .day.past { opacity: 0.35; }
+  .day.closed { background: #F1E9E9; color: #9C4030; }
+  .day.has-slot { background: #EAF0F7; border-color: #45688D; }
+  .day.selected { outline: 3px solid #45688D; outline-offset: 1px; }
+  .editor h2 { font-size: 17px; margin: 0 0 12px; }
+  .status-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .status-btn { border: 2px solid #DCE4EF; background: #fff; border-radius: 12px; padding: 13px 4px; font-size: 15px; font-weight: 700; color: #26303D; line-height: 1.35; }
+  .status-btn small { display: block; font-size: 11px; font-weight: 600; color: #5A6B7D; }
+  .status-btn.on { border-color: #45688D; background: #EAF0F7; }
+  label.field { display: block; font-size: 13.5px; font-weight: 700; margin: 12px 0 6px; }
+  input[type="text"], input[type="password"] { width: 100%; border: 1px solid #B9C9DC; border-radius: 10px; padding: 13px 12px; font-size: 16px; background: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { border: 1px solid #B9C9DC; background: #fff; border-radius: 999px; padding: 8px 13px; font-size: 14px; font-weight: 600; color: #33506F; }
+  .save-btn { width: 100%; border: none; background: #06C755; color: #fff; font-size: 18px; font-weight: 700; letter-spacing: 0.06em; padding: 18px; border-radius: 14px; margin-top: 6px; }
+  .save-btn:disabled { opacity: 0.5; }
+  .msg { text-align: center; font-weight: 700; margin: 12px 0 0; min-height: 24px; }
+  .msg.ok { color: #0A7A3D; } .msg.err { color: #C0392B; }
+  .legend { font-size: 13px; color: #5A6B7D; line-height: 1.9; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>空き状況の編集</h1>
+  <p class="sub">日付をタップして状態を選んで、「保存してサイトに反映する」を押すと、すぐにサイトへ反映されます。</p>
+
+  <div class="card" id="pass-card">
+    <label class="field" for="pass">パスコード</label>
+    <input type="password" id="pass" autocomplete="current-password" placeholder="パスコードを入力">
+    <p class="sub" style="margin-top:8px">一度入力すれば、この端末では次から自動で入ります。</p>
+  </div>
+
+  <div class="card">
+    <div class="month-nav">
+      <button class="nav-btn" id="prev" type="button">◀ 前月</button>
+      <b id="month-title"></b>
+      <button class="nav-btn" id="next" type="button">翌月 ▶</button>
+    </div>
+    <div class="week"><div class="sun">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="sat">土</div></div>
+    <div class="grid" id="grid"></div>
+    <p class="legend">◎ ブリーチ可能 ／ ◯ 空きあり ／ △ カット・トリートメントのみ<br>休 = 休み（定休日・臨時休業）／ 無印 = 相談可</p>
+  </div>
+
+  <div class="card editor hidden" id="editor">
+    <h2 id="editor-title"></h2>
+    <div class="status-row" id="status-row">
+      <button type="button" class="status-btn" data-status="◎">◎<small>ブリーチ可能</small></button>
+      <button type="button" class="status-btn" data-status="◯">◯<small>空きあり</small></button>
+      <button type="button" class="status-btn" data-status="△">△<small>カットのみ等</small></button>
+      <button type="button" class="status-btn" data-status="none">相談可<small>枠なし</small></button>
+      <button type="button" class="status-btn" data-status="closed">休み<small>臨時休業</small></button>
+      <button type="button" class="status-btn" data-status="open">営業<small>定休日でも開ける</small></button>
+    </div>
+    <div id="slot-fields">
+      <label class="field" for="times">開始時刻（カンマ区切り）</label>
+      <input type="text" id="times" inputmode="numeric" placeholder="例）10:00, 14:30">
+      <div class="chips" id="time-chips"></div>
+      <label class="field" for="note">ひとこと（任意）</label>
+      <input type="text" id="note" placeholder="例）ブリーチできるのはこの枠だけです">
+    </div>
+  </div>
+
+  <button class="save-btn" id="save" type="button">保存してサイトに反映する</button>
+  <p class="msg" id="msg"></p>
+  <p class="sub" style="text-align:center"><a href="./">サイトを見る</a></p>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var DATA = window.OKAYU_DATA || {};
+  var state = { slots: [], closedDates: [], openDates: [] };
+  var months = DATA.months || [];
+  var monthIdx = 0;
+  var selected = null; // "YYYY-MM-DD"
+  var draft = null; // {status, times, note}
+
+  var passInput = document.getElementById("pass");
+  try { passInput.value = localStorage.getItem("okayu-edit-pass") || ""; } catch (e) {}
+
+  function iso(y, m, d) { return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0"); }
+  function todayISO() { var t = new Date(); return iso(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+  function isRegularClosed(dateStr) {
+    var p = dateStr.split("-"); var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    if (dt.getDay() !== 1) return false;
+    var nth = Math.ceil(dt.getDate() / 7);
+    return nth === 2 || nth === 4;
+  }
+  function isYearEnd(dateStr) { return dateStr >= "2026-12-31" && dateStr <= "2027-01-05"; }
+  function slotOf(dateStr) { return state.slots.find(function (s) { return s.date === dateStr; }); }
+  function statusOf(dateStr) {
+    var s = slotOf(dateStr);
+    if (s) return s.symbol;
+    if (state.closedDates.indexOf(dateStr) !== -1) return "closed";
+    if (state.openDates.indexOf(dateStr) !== -1) return "open";
+    if (isRegularClosed(dateStr) || isYearEnd(dateStr)) return "closed-auto";
+    return "none";
+  }
+
+  function renderMonth() {
+    var m = months[monthIdx];
+    document.getElementById("month-title").textContent = m.year + "年" + m.month + "月";
+    document.getElementById("prev").disabled = monthIdx === 0;
+    document.getElementById("next").disabled = monthIdx === months.length - 1;
+    var grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    var first = new Date(m.year, m.month - 1, 1);
+    var days = new Date(m.year, m.month, 0).getDate();
+    for (var i = 0; i < first.getDay(); i++) {
+      var b = document.createElement("div"); b.className = "day blank"; grid.appendChild(b);
+    }
+    for (var d = 1; d <= days; d++) {
+      var dateStr = iso(m.year, m.month, d);
+      var st = statusOf(dateStr);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day" + (dateStr < todayISO() ? " past" : "") +
+        (st === "closed" || st === "closed-auto" ? " closed" : "") +
+        (slotOf(dateStr) ? " has-slot" : "") +
+        (selected === dateStr ? " selected" : "");
+      var mark = st === "closed" || st === "closed-auto" ? "休" : st === "open" ? "営業" : st === "none" ? "" : st;
+      btn.innerHTML = d + (mark ? "<small>" + mark + "</small>" : "<small>&nbsp;</small>");
+      (function (ds) { btn.addEventListener("click", function () { selectDate(ds); }); })(dateStr);
+      grid.appendChild(btn);
+    }
+  }
+
+  function selectDate(dateStr) {
+    selected = dateStr;
+    var s = slotOf(dateStr);
+    var st = statusOf(dateStr);
+    draft = {
+      status: s ? s.symbol : st === "closed-auto" ? "closed" : st,
+      times: s ? (s.times || []).join(", ") : "",
+      note: s ? (s.note || "") : ""
+    };
+    var p = dateStr.split("-");
+    var wd = "日月火水木金土"[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
+    document.getElementById("editor-title").textContent = (+p[1]) + "月" + (+p[2]) + "日（" + wd + "）の状態";
+    document.getElementById("editor").classList.remove("hidden");
+    syncEditor();
+    renderMonth();
+    document.getElementById("editor").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function syncEditor() {
+    document.querySelectorAll(".status-btn").forEach(function (b) {
+      b.classList.toggle("on", draft && b.dataset.status === draft.status);
+    });
+    var showFields = draft && ["◎", "◯", "△"].indexOf(draft.status) !== -1;
+    document.getElementById("slot-fields").classList.toggle("hidden", !showFields);
+    document.getElementById("times").value = draft ? draft.times : "";
+    document.getElementById("note").value = draft ? draft.note : "";
+  }
+
+  function applyDraft() {
+    if (!selected || !draft) return;
+    state.slots = state.slots.filter(function (s) { return s.date !== selected; });
+    state.closedDates = state.closedDates.filter(function (d) { return d !== selected; });
+    state.openDates = state.openDates.filter(function (d) { return d !== selected; });
+    if (["◎", "◯", "△"].indexOf(draft.status) !== -1) {
+      var times = document.getElementById("times").value.split(/[,、\s]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+      var slot = { date: selected, symbol: draft.status, times: times };
+      var note = document.getElementById("note").value.trim();
+      if (note) slot.note = note;
+      state.slots.push(slot);
+      state.slots.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    } else if (draft.status === "closed") {
+      if (!isRegularClosed(selected) && !isYearEnd(selected)) state.closedDates.push(selected);
+    } else if (draft.status === "open") {
+      state.openDates.push(selected);
+    }
+  }
+
+  document.querySelectorAll(".status-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      if (!draft) return;
+      draft.status = b.dataset.status;
+      draft.times = document.getElementById("times").value;
+      draft.note = document.getElementById("note").value;
+      applyDraft();
+      syncEditor();
+      renderMonth();
+      setMsg("変更しました。最後に保存ボタンを押してください。", "");
+    });
+  });
+  ["times", "note"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", function () {
+      if (!draft) return;
+      draft.times = document.getElementById("times").value;
+      draft.note = document.getElementById("note").value;
+      applyDraft();
+    });
+  });
+
+  var chipTimes = ["9:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
+  var chips = document.getElementById("time-chips");
+  chipTimes.forEach(function (t) {
+    var c = document.createElement("button");
+    c.type = "button"; c.className = "chip"; c.textContent = t;
+    c.addEventListener("click", function () {
+      var input = document.getElementById("times");
+      var cur = input.value.split(/[,、\s]+/).filter(Boolean);
+      if (cur.indexOf(t) === -1) cur.push(t);
+      input.value = cur.join(", ");
+      input.dispatchEvent(new Event("input"));
+    });
+    chips.appendChild(c);
+  });
+
+  document.getElementById("prev").addEventListener("click", function () { if (monthIdx > 0) { monthIdx--; renderMonth(); } });
+  document.getElementById("next").addEventListener("click", function () { if (monthIdx < months.length - 1) { monthIdx++; renderMonth(); } });
+
+  function setMsg(text, cls) {
+    var m = document.getElementById("msg");
+    m.textContent = text;
+    m.className = "msg " + (cls || "");
+  }
+
+  document.getElementById("save").addEventListener("click", function () {
+    var pass = passInput.value.trim();
+    if (!pass) { setMsg("パスコードを入力してください。", "err"); passInput.focus(); return; }
+    try { localStorage.setItem("okayu-edit-pass", pass); } catch (e) {}
+    var btn = document.getElementById("save");
+    btn.disabled = true;
+    setMsg("保存しています…", "");
+    fetch("https://okayu-availability.shionhirose1202.workers.dev/api/availability", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-passcode": pass },
+      body: JSON.stringify({
+        slots: state.slots,
+        closedDates: state.closedDates,
+        openDates: state.openDates,
+        updatedAt: todayISO()
+      })
+    }).then(function (r) {
+      if (r.status === 401) { setMsg("パスコードが違います。", "err"); return; }
+      if (!r.ok) { setMsg("保存に失敗しました。もう一度お試しください。", "err"); return; }
+      setMsg("保存しました。サイトに反映されています。", "ok");
+    }).catch(function () {
+      setMsg("通信エラーです。もう一度お試しください。", "err");
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  // 初期データ: APIに保存済みがあればそれ、なければサイトの初期データ
+  fetch("https://okayu-availability.shionhirose1202.workers.dev/api/availability", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (saved) {
+      if (saved && Array.isArray(saved.slots)) {
+        state = { slots: saved.slots, closedDates: saved.closedDates || [], openDates: saved.openDates || [] };
+      } else {
+        state = {
+          slots: JSON.parse(JSON.stringify(DATA.slots || [])),
+          closedDates: (DATA.closedDates || []).slice(),
+          openDates: (DATA.openDates || []).slice()
+        };
+      }
+      renderMonth();
+    })
+    .catch(function () {
+      state = {
+        slots: JSON.parse(JSON.stringify(DATA.slots || [])),
+        closedDates: (DATA.closedDates || []).slice(),
+        openDates: (DATA.openDates || []).slice()
+      };
+      renderMonth();
+    });
+})();
+</script>
+</body>
+</html>
