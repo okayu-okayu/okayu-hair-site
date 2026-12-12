@@ -1376,7 +1376,7 @@ body::before { animation: bg-drift 24s ease-in-out infinite alternate; }
 }
 .price-item:has(.price-badge) { border: 2px solid #45688D; }
 .price-name { font-size: 16.5px; letter-spacing: 0.03em; color: #1E2A38; min-width: 0; }
-.price-intro { font-size: 14px; line-height: 1.85; letter-spacing: 0.02em; }
+.price-intro, .form-intro { font-size: 14px; line-height: 1.85; letter-spacing: 0.02em; }
 .price-badge {
   background: #9C4030;
   border-color: #9C4030;
