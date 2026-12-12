@@ -1221,37 +1221,69 @@
     try {
       if (typeof Intl !== "undefined" && Intl.Segmenter) {
         var seg = new Intl.Segmenter(currentLang, { granularity: "word" });
-        var merged = [];
-        var iterator = seg.segment(text)[Symbol.iterator]();
-        var step;
-        while (!(step = iterator.next()).done) {
-          var p = step.value.segment;
-          if (/^[、。！？：；・…]+$/.test(p) && merged.length) merged[merged.length - 1] += p;
-          else merged.push(p);
+        // 1) 「…」「…」『…』（…）は途中で割らない単位として先に切り出す
+        var units = [];
+        var re = /「[^」]{1,10}」|『[^』]{1,10}』|（[^）]{1,10}）/g;
+        var lastIdx = 0, m;
+        var pushWords = function (str) {
+          if (!str) return;
+          var it = seg.segment(str)[Symbol.iterator](), step;
+          while (!(step = it.next()).done) units.push(step.value.segment);
+        };
+        while ((m = re.exec(text)) !== null) {
+          pushWords(text.slice(lastIdx, m.index));
+          units.push(m[0]);
+          lastIdx = m.index + m[0].length;
         }
+        pushWords(text.slice(lastIdx));
+
+        // 2) 句読点・閉じ括弧は前へ、開き括弧は次へくっつける
+        var merged = [];
+        var pendingOpen = "";
+        units.forEach(function (p) {
+          if (/^[「『（【]$/.test(p)) { pendingOpen += p; return; }
+          p = pendingOpen + p; pendingOpen = "";
+          if (/^[、。！？：；・…」』）】]+$/.test(p) && merged.length) merged[merged.length - 1] += p;
+          else merged.push(p);
+        });
+        if (pendingOpen) merged.push(pendingOpen);
+
         if (merged.length > 1) {
-          // Merge particles / verb endings into the previous chunk (bunsetsu-like)
+          // 3) 助詞・活用語尾・接尾語を前の文節へ寄せる（文節らしく）
           var bunsetsu = [];
           merged.forEach(function (p) {
-            var glue = (/^[ぁ-んァ-ヶ][、。！？]?$/.test(p) && p !== "ご" && p !== "お") || (/^[一-龯]$/.test(p) && bunsetsu.length && /[一-龯]$/.test(bunsetsu[bunsetsu.length - 1])) || /^[ぁ-ん]{2}[、。！？]?$/.test(p) || /^[0-9０-９]+$/.test(p) || /^(回|日|名|％|%|円|時間|分|ヶ月|週間)/.test(p) || /^(が|の|へ|に|を|は|も|と|から|まで|でも|では|には|ます|です|ました|でした|ください|たい|ない|れる|られる|いた|だけ|いただ|いただけ|いただきます|いただけます|せん|ません|おり|おります|おりま|いたし|いたします|ござい|ございます|ありま|あります|して|いただき|いただく|いただける|させて|させていただ|させていただき|取らせて|お願い|お願いいたします)[、。！？]?$/.test(p);
-            if (glue && bunsetsu.length) bunsetsu[bunsetsu.length - 1] += p;
-            else bunsetsu.push(p);
+            var prev = bunsetsu[bunsetsu.length - 1] || "";
+            var glue = bunsetsu.length && !/[。！？]$/.test(prev) && (
+              /^[ぁ-ん][、。！？]?$/.test(p) ||
+              /^[ぁ-ん]{2}[、。！？]?$/.test(p) ||
+              (/^[一-龯]$/.test(p) && /[一-龯ぁ-ん]$/.test(prev)) ||
+              (/^[一-龯][ぁ-ん][、。！？・]?$/.test(p) && prev.length <= 6 && /[一-龯ぁ-ん]$/.test(prev)) ||
+              /^(をもって|もって|として|について|によって|において|に対して|ために|ように|こと|もの|とき|ところ)[、。！？]?$/.test(p) ||
+              (/^[A-Za-z][A-Za-z0-9]*$/.test(p) && prev.length <= 4 && /[一-龯ぁ-ん]$/.test(prev)) ||
+              /^(枠|日|時|分|円|名|回|つ|個|本|枚|％|%|ヶ月|週間|時間|だけ|ほど|くらい|ぐらい|など|まで|から|より|でも|では|には|ても|てもら|ていただ|いただ|ください|ます|です|ました|でした|ません|せん|ない|たい|れる|られる|おり|おります|いたし|いたします|ござい|ございます|あります|お願い|お願いいたします)[、。！？]?$/.test(p) ||
+              /^[0-9０-９]+$/.test(p) && /第$/.test(prev)
+            );
+            // 「ご」「お」は次の語の頭に付ける（ご案内・ご希望を割らない）
+            if (p === "ご" || p === "お") {
+              bunsetsu.push(p);
+            } else if (glue) {
+              bunsetsu[bunsetsu.length - 1] += p;
+            } else if ((prev === "ご" || prev === "お")) {
+              bunsetsu[bunsetsu.length - 1] += p;
+            } else {
+              bunsetsu.push(p);
+            }
           });
-          // Second pass: keep short particle-linked phrases together so a
-          // line never ends on a lone particle phrase like 「他店で」
+
+          // 4) 短い文節同士だけ軽くまとめる。長くしすぎると行のムラが出るので上限は短め
           var phrases = [];
           bunsetsu.forEach(function (p) {
             var last = phrases[phrases.length - 1];
             var katakanaCont = last && /[ァ-ヶー]$/.test(last) && /^[ァ-ヶー]/.test(p);
-            var joinable = last && !/[。！？]$/.test(last) &&
-              (last.length + p.length <= (katakanaCont ? 18 : 14)) &&
-              (/(で|に|を|が|は|の|へ|と|から|まで)$/.test(last) ||
-               /(で|に|を|が|は|の|へ|と)$/.test(p) ||
-               katakanaCont ||
-               (last.length <= 2 && /(ご|お)$/.test(last)) ||
-               p.length <= 2 ||
-               last.length <= 3);
-            if (joinable && p !== "ご" && p !== "お") phrases[phrases.length - 1] += p;
+            var joinable = last && !/[。！？]$/.test(last) && last.length <= 6 &&
+              (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
+              (/(で|に|を|が|は|の|へ|と|や|から|まで)$/.test(last) || katakanaCont);
+            if (joinable) phrases[phrases.length - 1] += p;
             else phrases.push(p);
           });
           return phrases;
