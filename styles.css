@@ -1168,7 +1168,7 @@ body {
 .hero-points li .num { display: none; }
 
 /* ---------- Hero spacing / heading underlines / tab fit ---------- */
-.hero-subtitle { margin-bottom: 110px; }
+.hero-subtitle { margin-bottom: 82px; }
 .hero-jp { margin: 24px 0 24px; }
 .hero-jp::after, .sec-head h2::after {
   content: "";
