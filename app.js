@@ -1235,7 +1235,7 @@
   // ---------- Phrase chunking (line-break control) ----------
   // Splits Japanese/Chinese/Korean text into word-sized inline-block spans so
   // lines never break in the middle of a word (e.g. 変化 split across lines).
-  var PHRASE_SELECTORS = "#ba-intro, .ba-caption, .ba-note, .note, .faq-a, .faq-a p, .price-detail, .price-name, .price-group-title, .photo-fade, .photo-fade-text, .photo-grid figcaption, .hero-photo figcaption, .guide-examples, .reel-card-note, .hero-lead, .hero-points li, .hope-set-summary, .access-block p, .policy-text, .policy-closing, .policy-when, .policy-fee, #flow-steps li p, .slot-special";
+  var PHRASE_SELECTORS = "#ba-intro, .ba-caption, .ba-note, .note, .faq-a, .faq-a p, .price-detail, .price-name, .price-group-title, .price-intro, .guide-family, .guide-menu, .photo-fade, .photo-fade-text, .photo-grid figcaption, .hero-photo figcaption, .guide-examples, .reel-card-note, .hero-lead, .hero-points li, .hope-set-summary, .access-block p, .policy-text, .policy-closing, .policy-when, .policy-fee, #flow-steps li p, .slot-special";
 
   function segmentPhrases(text) {
     try {
@@ -1261,9 +1261,10 @@
         var merged = [];
         var pendingOpen = "";
         units.forEach(function (p) {
-          if (/^[「『（【]$/.test(p)) { pendingOpen += p; return; }
+          if (p === " " && currentLang === "ja") return;
+          if (/^[「『（【¥]$/.test(p) || /^[0-9０-９]$/.test(p)) { pendingOpen += p; return; }
           p = pendingOpen + p; pendingOpen = "";
-          if (/^[、。！？：；・…」』）】]+$/.test(p) && merged.length) merged[merged.length - 1] += p;
+          if (/^[、。！？：；・…」』）】＋／〜]+$/.test(p) && merged.length) merged[merged.length - 1] += p;
           else merged.push(p);
         });
         if (pendingOpen) merged.push(pendingOpen);
@@ -1277,7 +1278,7 @@
               /^[ぁ-ん][、。！？]?$/.test(p) ||
               /^[ぁ-ん]{2}[、。！？]?$/.test(p) ||
               (/^[一-龯]$/.test(p) && /[一-龯ぁ-ん]$/.test(prev)) ||
-              (/^[一-龯][ぁ-ん][、。！？・]?$/.test(p) && prev.length <= 6 && /[一-龯ぁ-ん]$/.test(prev)) ||
+              (/^[一-龯][ぁ-ん][、。！？・]?$/.test(p) && prev.length <= 8 && /[一-龯ぁ-んァ-ヶー]$/.test(prev)) ||
               /^(をもって|もって|として|について|によって|において|に対して|ために|ように|こと|もの|とき|ところ)[、。！？]?$/.test(p) ||
               (/^[A-Za-z][A-Za-z0-9]*$/.test(p) && prev.length <= 4 && /[一-龯ぁ-ん]$/.test(prev)) ||
               /^(枠|日|時|分|円|名|回|つ|個|本|枚|％|%|ヶ月|週間|時間|だけ|ほど|くらい|ぐらい|など|まで|から|より|でも|では|には|ても|てもら|ていただ|いただ|ください|ます|です|ました|でした|ません|せん|ない|たい|れる|られる|おり|おります|いたし|いたします|ござい|ございます|あります|お願い|お願いいたします)[、。！？]?$/.test(p) ||
@@ -1302,7 +1303,8 @@
             var katakanaCont = last && /[ァ-ヶー]$/.test(last) && /^[ァ-ヶー]/.test(p);
             var joinable = last && !/[。！？]$/.test(last) && last.length <= 6 &&
               (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
-              (/(で|に|を|が|は|の|へ|と|や|から|まで)$/.test(last) || katakanaCont);
+              (/(で|に|を|が|は|の|へ|と|や|から|まで|〜|＋|／)$/.test(last) || katakanaCont ||
+               (/[一-龯]$/.test(last) && /^[一-龯]/.test(p) && last.length + p.length <= 8));
             if (joinable) phrases[phrases.length - 1] += p;
             else phrases.push(p);
           });
