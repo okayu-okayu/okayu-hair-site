@@ -404,7 +404,7 @@ h3 {
 .mark-bleach { background: var(--tint-bleach); }
 .mark-open { background: var(--tint-open); }
 .mark-consult { background: var(--tint-consult); }
-.mark-consultable { background: var(--tint-consultable); color: var(--green-text); width: auto; padding: 0 7px; font-size: 11px; }
+.mark-none { color: #9AA0A8; }
 
 .cal-nav {
   display: flex;
@@ -475,7 +475,7 @@ h3 {
 .day {
   border: 1px solid var(--hairline-soft);
   background: var(--paper-soft);
-  min-height: 62px;
+  min-height: 74px;
   padding: 5px 2px 6px;
   text-align: center;
   font: inherit;
@@ -490,13 +490,16 @@ h3 {
 .day:hover { border-color: var(--bronze); }
 .day .dnum { font-family: var(--latin); font-size: 17px; font-weight: 600; line-height: 1.3; }
 .day .dsym { font-size: 14px; font-weight: 900; line-height: 1.3; color: var(--bronze-deep); }
+.day .dslot { font-size: 10.5px; font-weight: 900; line-height: 1.45; letter-spacing: -0.02em; white-space: nowrap; color: var(--bronze-deep); }
+.day .dslot-bleach { color: #8A6D1F; }
+.day .dslot-consult { color: #8A6D3B; }
 .day .dlabel { font-size: 9px; line-height: 1.25; text-wrap: balance; }
 .day.is-empty { border: none; background: transparent; cursor: default; }
 .day.st-bleach { background: var(--tint-bleach); border-color: #DFCFA8; }
 .day.st-open { background: var(--tint-open); }
 .day.st-consult { background: var(--tint-consult); }
-.day.st-consultable { background: var(--tint-consultable); }
-.day .dlabel-consultable { color: var(--green-text); font-weight: 900; font-size: 10px; }
+.day.st-consultable { background: var(--paper-soft); color: var(--ink-faint); }
+.day .dlabel-none { color: #B4BAC2; font-weight: 700; font-size: 11px; }
 .day.st-closed { background: var(--tint-closed); color: var(--ink-faint); }
 .day.st-newyear { background: var(--tint-newyear); color: var(--accent); }
 .day.is-past { background: #EDEEF0; color: #9AA0A8; }

@@ -106,6 +106,11 @@
     return null;
   }
 
+  // 同じ日に記号の違う枠が複数ある場合（例: ◯9:00 と △10:00）も全部返す
+  function slotsByDate(iso) {
+    return (DATA.slots || []).filter(function (slot) { return slot.date === iso; });
+  }
+
   // 定休日（第2・第4月曜日）の自動判定
   function isRegularClosed(iso) {
     var d = parseDate(iso);
@@ -129,11 +134,13 @@
     return null;
   }
 
-  // Returns: { kind: "slot"|"consult"|"closed"|"newyear", symbol, times, note, slotLabel }
+  // Returns: { kind: "slot"|"consult"|"closed"|"newyear", entries, symbol, times, note, slotLabel }
+  // entries はその日の全枠（記号違いの複数枠に対応）。symbol/times は先頭枠。
   function dayStatus(iso) {
-    var slot = slotByDate(iso);
-    if (slot) {
-      return { kind: "slot", symbol: slot.symbol, times: slot.times, note: slot.note || "", slotLabel: slot.slotLabel || "" };
+    var entries = slotsByDate(iso);
+    if (entries.length) {
+      var slot = entries[0];
+      return { kind: "slot", entries: entries, symbol: slot.symbol, times: slot.times, note: slot.note || "", slotLabel: slot.slotLabel || "" };
     }
     if ((DATA.newYearDates || []).indexOf(iso) !== -1) return { kind: "newyear", symbol: "", times: [] };
     if (isClosedDay(iso)) return { kind: "closed", symbol: "", times: [] };
@@ -472,7 +479,8 @@
     btn.dataset.date = iso;
     btn.setAttribute("aria-label", formatMDDisplay(iso));
     if (status.kind === "slot") {
-      btn.classList.add(status.symbol === "◎" ? "st-bleach" : status.symbol === "◯" ? "st-open" : "st-consult");
+      var syms = status.entries.map(function (e) { return e.symbol; });
+      btn.classList.add(syms.indexOf("◎") !== -1 ? "st-bleach" : syms.indexOf("◯") !== -1 ? "st-open" : "st-consult");
     } else if (status.kind === "closed") {
       btn.classList.add("st-closed");
     } else if (status.kind === "newyear") {
@@ -487,13 +495,18 @@
     if (iso < todayISO) {
       btn.appendChild(el("span", "dlabel dlabel-past", "―"));
     } else if (status.kind === "slot") {
-      btn.appendChild(el("span", "dsym", status.symbol));
+      // 記号＋時間を枠ごとに表示（例: ◯9:00 / △10:00）
+      status.entries.forEach(function (entry) {
+        entry.times.forEach(function (time) {
+          btn.appendChild(el("span", "dslot dslot-" + (entry.symbol === "◎" ? "bleach" : entry.symbol === "◯" ? "open" : "consult"), entry.symbol + time));
+        });
+      });
     } else if (status.kind === "closed") {
       btn.appendChild(el("span", "dlabel", t("closedLabel")));
     } else if (status.kind === "newyear") {
       btn.appendChild(el("span", "dlabel", t("newYearLabel")));
     } else {
-      btn.appendChild(el("span", "dlabel dlabel-consultable", t("consultableLabel")));
+      btn.appendChild(el("span", "dlabel dlabel-none", "―"));
     }
     if (iso === todayISO) btn.appendChild(el("span", "today-pill", t("todayLabel")));
 
@@ -525,32 +538,36 @@
 
     var status = dayStatus(iso);
     if (status.kind === "slot") {
-      if (status.symbol === "◎" && status.times.length > 1) {
-        title.appendChild(el("span", "slot-count-badge", t("bleachSlotsBadge", { n: status.times.length })));
+      var bleachCount = 0;
+      status.entries.forEach(function (e) { if (e.symbol === "◎") bleachCount += e.times.length; });
+      if (bleachCount > 1) {
+        title.appendChild(el("span", "slot-count-badge", t("bleachSlotsBadge", { n: bleachCount })));
       }
       var sn = localizedSlotNote(iso);
       if (sn.note) box.appendChild(el("p", "slot-special", sn.note));
-      status.times.forEach(function (time) {
-        var row = el("div", "slot-row");
-        var desc = el("p", "");
-        var head = el("span", "slot-time", status.symbol + " " + time);
-        desc.appendChild(head);
-        desc.appendChild(document.createElement("br"));
-        if (status.symbol === "◎") {
-          desc.appendChild(document.createTextNode(t("slotBleachDesc")));
-        } else if (status.symbol === "◯") {
-          desc.appendChild(document.createTextNode(t("slotOpenDesc")));
-        } else {
-          desc.appendChild(document.createTextNode(t("slotConsultDesc")));
-        }
-        row.appendChild(desc);
-        var btn = el("button", "btn btn-primary btn-small", t("slotBtn"));
-        btn.type = "button";
-        btn.addEventListener("click", function () {
-          setFirstHope(iso + "T" + time);
+      status.entries.forEach(function (entry) {
+        entry.times.forEach(function (time) {
+          var row = el("div", "slot-row");
+          var desc = el("p", "");
+          var head = el("span", "slot-time", entry.symbol + " " + time);
+          desc.appendChild(head);
+          desc.appendChild(document.createElement("br"));
+          if (entry.symbol === "◎") {
+            desc.appendChild(document.createTextNode(t("slotBleachDesc")));
+          } else if (entry.symbol === "◯") {
+            desc.appendChild(document.createTextNode(t("slotOpenDesc")));
+          } else {
+            desc.appendChild(document.createTextNode(t("slotConsultDesc")));
+          }
+          row.appendChild(desc);
+          var btn = el("button", "btn btn-primary btn-small", t("slotBtn"));
+          btn.type = "button";
+          btn.addEventListener("click", function () {
+            setFirstHope(iso + "T" + time);
+          });
+          row.appendChild(btn);
+          box.appendChild(row);
         });
-        row.appendChild(btn);
-        box.appendChild(row);
       });
     } else if (status.kind === "closed") {
       box.appendChild(el("p", "", t("closedTitle")));
