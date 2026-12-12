@@ -1041,7 +1041,23 @@
     }
     if (photo.caption) {
       var cap = el("figcaption", "");
-      cap.appendChild(el("span", "photo-caption-text", photo.caption));
+      var capText = el("span", "photo-caption-text");
+      // 長い名前は1行に収まらないので、切れ目のいい所でだけ改行する
+      var caption = photo.caption;
+      var breakAt = -1;
+      if (caption.length > 12) {
+        if (caption.indexOf("（") > 0) breakAt = caption.indexOf("（");
+        else if (caption.indexOf("から") > 0) breakAt = caption.indexOf("から") + 2;
+        else if (caption.indexOf("×") > 0) breakAt = caption.indexOf("×") + 1;
+      }
+      if (breakAt > 0) {
+        capText.appendChild(document.createTextNode(caption.slice(0, breakAt)));
+        capText.appendChild(document.createElement("br"));
+        capText.appendChild(document.createTextNode(caption.slice(breakAt)));
+      } else {
+        capText.textContent = caption;
+      }
+      cap.appendChild(capText);
       fig.appendChild(cap);
     }
     if (photo.fade) {
