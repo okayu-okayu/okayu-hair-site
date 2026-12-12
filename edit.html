@@ -77,7 +77,8 @@
     </div>
     <div id="slot-fields">
       <label class="field" for="times">開始時刻（カンマ区切り）</label>
-      <input type="text" id="times" inputmode="numeric" placeholder="例）10:00, 14:30">
+      <input type="text" id="times" placeholder="例）9:00, △10:00">
+      <p class="sub" style="margin:6px 0 0">記号の違う枠は「△10:00」のように時刻の前に記号を書いてください。例）9:00, △10:00</p>
       <div class="chips" id="time-chips"></div>
       <label class="field" for="note">ひとこと（任意）</label>
       <input type="text" id="note" placeholder="例）ブリーチできるのはこの枠だけです">
@@ -112,6 +113,7 @@
   }
   function isYearEnd(dateStr) { return dateStr >= "2026-12-31" && dateStr <= "2027-01-05"; }
   function slotOf(dateStr) { return state.slots.find(function (s) { return s.date === dateStr; }); }
+  function slotsOf(dateStr) { return state.slots.filter(function (s) { return s.date === dateStr; }); }
   function statusOf(dateStr) {
     var s = slotOf(dateStr);
     if (s) return s.symbol;
@@ -142,7 +144,8 @@
         (st === "closed" || st === "closed-auto" ? " closed" : "") +
         (slotOf(dateStr) ? " has-slot" : "") +
         (selected === dateStr ? " selected" : "");
-      var mark = st === "closed" || st === "closed-auto" ? "休" : st === "open" ? "営業" : st === "none" ? "" : st;
+      var marks = slotsOf(dateStr).map(function (s) { return s.symbol; }).join("");
+      var mark = st === "closed" || st === "closed-auto" ? "休" : st === "open" ? "営業" : st === "none" ? "" : marks;
       btn.innerHTML = d + (mark ? "<small>" + mark + "</small>" : "<small>&nbsp;</small>");
       (function (ds) { btn.addEventListener("click", function () { selectDate(ds); }); })(dateStr);
       grid.appendChild(btn);
@@ -153,9 +156,13 @@
     selected = dateStr;
     var s = slotOf(dateStr);
     var st = statusOf(dateStr);
+    // 複数記号の日は、2つ目以降を「△10:00」形式で時刻欄に並べる
+    var timesText = slotsOf(dateStr).map(function (entry, i) {
+      return (entry.times || []).map(function (t) { return i === 0 ? t : entry.symbol + t; }).join(", ");
+    }).filter(Boolean).join(", ");
     draft = {
       status: s ? s.symbol : st === "closed-auto" ? "closed" : st,
-      times: s ? (s.times || []).join(", ") : "",
+      times: timesText,
       note: s ? (s.note || "") : ""
     };
     var p = dateStr.split("-");
@@ -183,12 +190,27 @@
     state.closedDates = state.closedDates.filter(function (d) { return d !== selected; });
     state.openDates = state.openDates.filter(function (d) { return d !== selected; });
     if (["◎", "◯", "△"].indexOf(draft.status) !== -1) {
-      var times = document.getElementById("times").value.split(/[,、\s]+/).map(function (t) { return t.trim(); }).filter(Boolean);
-      var slot = { date: selected, symbol: draft.status, times: times };
+      // 「9:00, △10:00」のように記号付き時刻は、その記号の枠として分ける
+      var tokens = document.getElementById("times").value.split(/[,、\s]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+      var bySymbol = {};
+      var order = [];
+      tokens.forEach(function (tok) {
+        var m = tok.match(/^([◎◯△])(.+)$/);
+        var sym = m ? m[1] : draft.status;
+        var time = m ? m[2] : tok;
+        if (!bySymbol[sym]) { bySymbol[sym] = []; order.push(sym); }
+        bySymbol[sym].push(time);
+      });
+      if (!order.length) { bySymbol[draft.status] = []; order.push(draft.status); }
+      // 選んでいる記号の枠を先頭に
+      order.sort(function (a, b) { return (a === draft.status ? -1 : 0) - (b === draft.status ? -1 : 0); });
       var note = document.getElementById("note").value.trim();
-      if (note) slot.note = note;
-      state.slots.push(slot);
-      state.slots.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      order.forEach(function (sym, i) {
+        var slot = { date: selected, symbol: sym, times: bySymbol[sym] };
+        if (note && i === 0) slot.note = note;
+        state.slots.push(slot);
+      });
+      state.slots.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     } else if (draft.status === "closed") {
       if (!isRegularClosed(selected) && !isYearEnd(selected)) state.closedDates.push(selected);
     } else if (draft.status === "open") {
