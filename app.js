@@ -1039,11 +1039,15 @@
     } else {
       fig.appendChild(img);
     }
-    if (photo.caption) fig.appendChild(el("figcaption", "", photo.caption));
+    if (photo.caption) {
+      var cap = el("figcaption", "");
+      cap.appendChild(el("span", "photo-caption-text", photo.caption));
+      fig.appendChild(cap);
+    }
     if (photo.fade) {
       var fade = el("p", "photo-fade");
-      fade.appendChild(el("span", "photo-fade-label", t("fadeLabel")));
-      fade.appendChild(document.createTextNode(photo.fade));
+      fade.appendChild(el("span", "photo-fade-label", "【" + t("fadeLabel") + "】"));
+      fade.appendChild(el("span", "photo-fade-text", photo.fade));
       fig.appendChild(fade);
     }
     return fig;
@@ -1215,7 +1219,7 @@
   // ---------- Phrase chunking (line-break control) ----------
   // Splits Japanese/Chinese/Korean text into word-sized inline-block spans so
   // lines never break in the middle of a word (e.g. 変化 split across lines).
-  var PHRASE_SELECTORS = "#ba-intro, .ba-caption, .ba-note, .note, .faq-a, .faq-a p, .price-detail, .price-name, .price-group-title, .photo-fade, .photo-grid figcaption, .hero-photo figcaption, .guide-examples, .reel-card-note, .hero-lead, .hero-points li, .hope-set-summary, .access-block p, .policy-text, .policy-closing, .policy-when, .policy-fee, #flow-steps li p, .slot-special";
+  var PHRASE_SELECTORS = "#ba-intro, .ba-caption, .ba-note, .note, .faq-a, .faq-a p, .price-detail, .price-name, .price-group-title, .photo-fade, .photo-fade-text, .photo-grid figcaption, .hero-photo figcaption, .guide-examples, .reel-card-note, .hero-lead, .hero-points li, .hope-set-summary, .access-block p, .policy-text, .policy-closing, .policy-when, .policy-fee, #flow-steps li p, .slot-special";
 
   function segmentPhrases(text) {
     try {
