@@ -41,6 +41,15 @@
   .msg.ok { color: #0A7A3D; } .msg.err { color: #C0392B; }
   .legend { font-size: 13px; color: #5A6B7D; line-height: 1.9; }
   .hidden { display: none !important; }
+  .day small { line-height: 1.35; }
+  .slot-row { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #DCE4EF; border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .sym-group { display: flex; gap: 4px; }
+  .sym-btn { border: 2px solid #DCE4EF; background: #fff; border-radius: 10px; width: 44px; height: 46px; font-size: 19px; font-weight: 700; color: #5A6B7D; }
+  .sym-btn.on { border-color: #45688D; background: #EAF0F7; color: #1E2A38; }
+  .slot-row select { flex: 1; min-width: 0; border: 1px solid #B9C9DC; border-radius: 10px; padding: 12px 8px; font-size: 16px; font-weight: 700; background: #fff; color: #26303D; }
+  .del-btn { border: none; background: #F1E9E9; color: #9C4030; border-radius: 10px; width: 40px; height: 46px; font-size: 17px; font-weight: 700; }
+  .add-btn { width: 100%; border: 2px dashed #45688D; background: rgba(255,255,255,0.7); color: #33506F; border-radius: 12px; padding: 14px; font-size: 15.5px; font-weight: 700; margin: 2px 0 6px; }
+  .mode-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
 </style>
 </head>
 <body>
@@ -67,19 +76,17 @@
 
   <div class="card editor hidden" id="editor">
     <h2 id="editor-title"></h2>
-    <div class="status-row" id="status-row">
-      <button type="button" class="status-btn" data-status="◎">◎<small>ブリーチ可能枠</small></button>
-      <button type="button" class="status-btn" data-status="◯">◯<small>ブリーチなし<br>カットカラー枠</small></button>
-      <button type="button" class="status-btn" data-status="△">△<small>カット・<br>トリートメント枠</small></button>
-      <button type="button" class="status-btn" data-status="none">相談可<small>枠なし</small></button>
-      <button type="button" class="status-btn" data-status="closed">休み<small>臨時休業</small></button>
-      <button type="button" class="status-btn" data-status="open">営業<small>定休日でも開ける</small></button>
+    <div class="mode-row" id="mode-row">
+      <button type="button" class="status-btn" data-mode="slots">空き枠あり<small>◎◯△の枠を入れる</small></button>
+      <button type="button" class="status-btn" data-mode="none">枠なし<small>相談は可能</small></button>
+      <button type="button" class="status-btn" data-mode="closed">休み<small>臨時休業</small></button>
+      <button type="button" class="status-btn" data-mode="open">営業<small>定休日でも開ける</small></button>
     </div>
     <div id="slot-fields">
-      <label class="field" for="times">開始時刻（カンマ区切り）</label>
-      <input type="text" id="times" placeholder="例）9:00, △10:00">
-      <p class="sub" style="margin:6px 0 0">記号の違う枠は「△10:00」のように時刻の前に記号を書いてください。例）9:00, △10:00</p>
-      <div class="chips" id="time-chips"></div>
+      <label class="field">空き枠（記号と開始時刻）</label>
+      <div id="slot-rows"></div>
+      <button type="button" class="add-btn" id="add-slot">＋ 枠を追加</button>
+      <p class="sub" style="margin:4px 0 0">◎ブリーチ可能 ／ ◯ブリーチなしカットカラー ／ △カット・トリートメント</p>
       <label class="field" for="note">ひとこと（任意）</label>
       <input type="text" id="note" placeholder="例）ブリーチできるのはこの枠だけです">
     </div>
@@ -98,7 +105,7 @@
   var months = DATA.months || [];
   var monthIdx = 0;
   var selected = null; // "YYYY-MM-DD"
-  var draft = null; // {status, times, note}
+  var draft = null; // {mode, rows:[{symbol,time}], note}
 
   var passInput = document.getElementById("pass");
   try { passInput.value = localStorage.getItem("okayu-edit-pass") || ""; } catch (e) {}
@@ -144,7 +151,9 @@
         (st === "closed" || st === "closed-auto" ? " closed" : "") +
         (slotOf(dateStr) ? " has-slot" : "") +
         (selected === dateStr ? " selected" : "");
-      var marks = slotsOf(dateStr).map(function (s) { return s.symbol; }).join("");
+      var marks = slotsOf(dateStr).map(function (s) {
+        return (s.times && s.times.length ? s.times : [""]).map(function (t) { return s.symbol + t; }).join("<br>");
+      }).join("<br>");
       var mark = st === "closed" || st === "closed-auto" ? "休" : st === "open" ? "営業" : st === "none" ? "" : marks;
       btn.innerHTML = d + (mark ? "<small>" + mark + "</small>" : "<small>&nbsp;</small>");
       (function (ds) { btn.addEventListener("click", function () { selectDate(ds); }); })(dateStr);
@@ -152,18 +161,23 @@
     }
   }
 
+  var TIME_OPTIONS = [];
+  for (var h = 8; h <= 19; h++) { TIME_OPTIONS.push(h + ":00"); TIME_OPTIONS.push(h + ":30"); }
+
   function selectDate(dateStr) {
     selected = dateStr;
-    var s = slotOf(dateStr);
     var st = statusOf(dateStr);
-    // 複数記号の日は、2つ目以降を「△10:00」形式で時刻欄に並べる
-    var timesText = slotsOf(dateStr).map(function (entry, i) {
-      return (entry.times || []).map(function (t) { return i === 0 ? t : entry.symbol + t; }).join(", ");
-    }).filter(Boolean).join(", ");
+    var rows = [];
+    slotsOf(dateStr).forEach(function (entry) {
+      (entry.times && entry.times.length ? entry.times : [""]).forEach(function (t) {
+        rows.push({ symbol: entry.symbol, time: t || "10:00" });
+      });
+    });
+    var first = slotOf(dateStr);
     draft = {
-      status: s ? s.symbol : st === "closed-auto" ? "closed" : st,
-      times: timesText,
-      note: s ? (s.note || "") : ""
+      mode: rows.length ? "slots" : st === "closed-auto" ? "closed" : st,
+      rows: rows.length ? rows : [{ symbol: "◎", time: "10:00" }],
+      note: first ? (first.note || "") : ""
     };
     var p = dateStr.split("-");
     var wd = "日月火水木金土"[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
@@ -175,13 +189,69 @@
   }
 
   function syncEditor() {
-    document.querySelectorAll(".status-btn").forEach(function (b) {
-      b.classList.toggle("on", draft && b.dataset.status === draft.status);
+    document.querySelectorAll("#mode-row .status-btn").forEach(function (b) {
+      b.classList.toggle("on", draft && b.dataset.mode === draft.mode);
     });
-    var showFields = draft && ["◎", "◯", "△"].indexOf(draft.status) !== -1;
-    document.getElementById("slot-fields").classList.toggle("hidden", !showFields);
-    document.getElementById("times").value = draft ? draft.times : "";
+    document.getElementById("slot-fields").classList.toggle("hidden", !draft || draft.mode !== "slots");
     document.getElementById("note").value = draft ? draft.note : "";
+    renderRows();
+  }
+
+  function renderRows() {
+    var box = document.getElementById("slot-rows");
+    box.innerHTML = "";
+    if (!draft) return;
+    draft.rows.forEach(function (row, idx) {
+      var div = document.createElement("div");
+      div.className = "slot-row";
+      var group = document.createElement("div");
+      group.className = "sym-group";
+      ["◎", "◯", "△"].forEach(function (sym) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "sym-btn" + (row.symbol === sym ? " on" : "");
+        b.textContent = sym;
+        b.addEventListener("click", function () {
+          row.symbol = sym;
+          applyDraft(); renderRows(); renderMonth();
+          setMsg("変更しました。最後に保存ボタンを押してください。", "");
+        });
+        group.appendChild(b);
+      });
+      div.appendChild(group);
+      var sel = document.createElement("select");
+      var opts = TIME_OPTIONS.slice();
+      if (opts.indexOf(row.time) === -1) opts.push(row.time);
+      opts.sort(function (a, b) {
+        var pa = a.split(":"), pb = b.split(":");
+        return (+pa[0] * 60 + +pa[1]) - (+pb[0] * 60 + +pb[1]);
+      });
+      opts.forEach(function (t) {
+        var o = document.createElement("option");
+        o.value = t; o.textContent = t + "〜";
+        if (t === row.time) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", function () {
+        row.time = sel.value;
+        applyDraft(); renderMonth();
+        setMsg("変更しました。最後に保存ボタンを押してください。", "");
+      });
+      div.appendChild(sel);
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "del-btn";
+      del.textContent = "✕";
+      del.setAttribute("aria-label", "この枠を消す");
+      del.addEventListener("click", function () {
+        draft.rows.splice(idx, 1);
+        if (!draft.rows.length) draft.mode = "none";
+        applyDraft(); syncEditor(); renderMonth();
+        setMsg("変更しました。最後に保存ボタンを押してください。", "");
+      });
+      div.appendChild(del);
+      box.appendChild(div);
+    });
   }
 
   function applyDraft() {
@@ -189,21 +259,16 @@
     state.slots = state.slots.filter(function (s) { return s.date !== selected; });
     state.closedDates = state.closedDates.filter(function (d) { return d !== selected; });
     state.openDates = state.openDates.filter(function (d) { return d !== selected; });
-    if (["◎", "◯", "△"].indexOf(draft.status) !== -1) {
-      // 「9:00, △10:00」のように記号付き時刻は、その記号の枠として分ける
-      var tokens = document.getElementById("times").value.split(/[,、\s]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+    if (draft.mode === "slots" && draft.rows.length) {
       var bySymbol = {};
       var order = [];
-      tokens.forEach(function (tok) {
-        var m = tok.match(/^([◎◯△])(.+)$/);
-        var sym = m ? m[1] : draft.status;
-        var time = m ? m[2] : tok;
-        if (!bySymbol[sym]) { bySymbol[sym] = []; order.push(sym); }
-        bySymbol[sym].push(time);
+      draft.rows.slice().sort(function (a, b) {
+        var pa = a.time.split(":"), pb = b.time.split(":");
+        return (+pa[0] * 60 + +pa[1]) - (+pb[0] * 60 + +pb[1]);
+      }).forEach(function (row) {
+        if (!bySymbol[row.symbol]) { bySymbol[row.symbol] = []; order.push(row.symbol); }
+        if (bySymbol[row.symbol].indexOf(row.time) === -1) bySymbol[row.symbol].push(row.time);
       });
-      if (!order.length) { bySymbol[draft.status] = []; order.push(draft.status); }
-      // 選んでいる記号の枠を先頭に
-      order.sort(function (a, b) { return (a === draft.status ? -1 : 0) - (b === draft.status ? -1 : 0); });
       var note = document.getElementById("note").value.trim();
       order.forEach(function (sym, i) {
         var slot = { date: selected, symbol: sym, times: bySymbol[sym] };
@@ -211,47 +276,35 @@
         state.slots.push(slot);
       });
       state.slots.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-    } else if (draft.status === "closed") {
+    } else if (draft.mode === "closed") {
       if (!isRegularClosed(selected) && !isYearEnd(selected)) state.closedDates.push(selected);
-    } else if (draft.status === "open") {
+    } else if (draft.mode === "open") {
       state.openDates.push(selected);
     }
   }
 
-  document.querySelectorAll(".status-btn").forEach(function (b) {
+  document.querySelectorAll("#mode-row .status-btn").forEach(function (b) {
     b.addEventListener("click", function () {
       if (!draft) return;
-      draft.status = b.dataset.status;
-      draft.times = document.getElementById("times").value;
-      draft.note = document.getElementById("note").value;
+      draft.mode = b.dataset.mode;
+      if (draft.mode === "slots" && !draft.rows.length) draft.rows = [{ symbol: "◎", time: "10:00" }];
       applyDraft();
       syncEditor();
       renderMonth();
       setMsg("変更しました。最後に保存ボタンを押してください。", "");
     });
   });
-  ["times", "note"].forEach(function (id) {
-    document.getElementById(id).addEventListener("input", function () {
-      if (!draft) return;
-      draft.times = document.getElementById("times").value;
-      draft.note = document.getElementById("note").value;
-      applyDraft();
-    });
+  document.getElementById("add-slot").addEventListener("click", function () {
+    if (!draft) return;
+    var last = draft.rows[draft.rows.length - 1];
+    draft.rows.push({ symbol: last ? last.symbol : "◎", time: "10:00" });
+    applyDraft(); renderRows(); renderMonth();
+    setMsg("変更しました。最後に保存ボタンを押してください。", "");
   });
-
-  var chipTimes = ["9:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
-  var chips = document.getElementById("time-chips");
-  chipTimes.forEach(function (t) {
-    var c = document.createElement("button");
-    c.type = "button"; c.className = "chip"; c.textContent = t;
-    c.addEventListener("click", function () {
-      var input = document.getElementById("times");
-      var cur = input.value.split(/[,、\s]+/).filter(Boolean);
-      if (cur.indexOf(t) === -1) cur.push(t);
-      input.value = cur.join(", ");
-      input.dispatchEvent(new Event("input"));
-    });
-    chips.appendChild(c);
+  document.getElementById("note").addEventListener("input", function () {
+    if (!draft) return;
+    draft.note = document.getElementById("note").value;
+    applyDraft();
   });
 
   document.getElementById("prev").addEventListener("click", function () { if (monthIdx > 0) { monthIdx--; renderMonth(); } });
