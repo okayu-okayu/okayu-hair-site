@@ -16,11 +16,11 @@
   .month-nav b { font-size: 18px; letter-spacing: 0.06em; }
   .nav-btn { border: 1px solid #B9C9DC; background: #fff; border-radius: 999px; padding: 10px 18px; font-size: 15px; font-weight: 700; color: #33506F; }
   .nav-btn:disabled { opacity: 0.35; }
-  .week, .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .week, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
   .week div { text-align: center; font-size: 12px; color: #5A6B7D; padding: 4px 0; }
   .week .sun { color: #C0392B; } .week .sat { color: #33506F; }
-  .day { border: 1px solid #DCE4EF; background: #fff; border-radius: 10px; min-height: 58px; padding: 5px 2px; font-size: 15px; font-weight: 700; color: #26303D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-  .day small { font-size: 11px; font-weight: 700; }
+  .day { border: 1px solid #DCE4EF; background: #fff; border-radius: 10px; min-height: 58px; min-width: 0; overflow: hidden; padding: 5px 1px; font-size: 15px; font-weight: 700; color: #26303D; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .day small { font-size: 10.5px; font-weight: 700; white-space: nowrap; letter-spacing: -0.02em; }
   .day.blank { border: none; background: none; }
   .day.past { opacity: 0.35; }
   .day.closed { background: #F1E9E9; color: #9C4030; }
