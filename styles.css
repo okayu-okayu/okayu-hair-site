@@ -1473,3 +1473,5 @@ input[type="text"], input[type="tel"], input[type="date"], select, textarea { fo
 .guide-examples { margin: 6px 0 8px; }
 #guide-notes { margin-top: 20px; }
 #guide-notes .note { font-size: 13px; line-height: 1.95; margin: 0 0 16px; }
+
+.price-intro { font-size: 12.5px; line-height: 1.8; margin: 0 0 6px; }
