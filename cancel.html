@@ -171,13 +171,31 @@
               (/空き$/.test(last) && /^状況/.test(p)) ||
               (/ハイ$/.test(last) && /^トーン/.test(p)) ||
               (/(ござい|いただいて|になり)$/.test(last) && /^(ます|おります)/.test(p)) ||
-              (/添い$/.test(last) && /^やすい/.test(p)));
+              (/添い$/.test(last) && /^やすい/.test(p)) ||
+              (/暗染め$/.test(last) && /^履歴/.test(p)) ||
+              (/出雲市$/.test(last) && /^出身/.test(p)) ||
+              (/抜き$/.test(last) && /^っぱなし/.test(p)) ||
+              (/っぱなし$/.test(last) && /^ブリーチ/.test(p)) ||
+              (/にし$/.test(last) && /^みにくい/.test(p)) ||
+              (/特別$/.test(last) && /^配合/.test(p)) ||
+              (/美容$/.test(last) && /^を通して/.test(p)) ||
+              (/スパイス$/.test(last) && /^カレー/.test(p)) ||
+              (/長$/.test(last) && /^さ・/.test(p)) ||
+              (/「〜」$/.test(last) && /^表記/.test(p)) ||
+              (/正確な$/.test(last) && /^(金額|回数)/.test(p)) ||
+              (/事前$/.test(last) && /^カウンセリング/.test(p)) ||
+              (/セルフ$/.test(last) && /^カラー/.test(p)) ||
+              (/縮毛$/.test(last) && /^矯正/.test(p)) ||
+              (/必要な$/.test(last) && /^回数/.test(p)) ||
+              (/ブリーチ$/.test(last) && /^何回/.test(p)) ||
+              (/—$/.test(last) && /^—/.test(p)) ||
+              (/履歴からの$/.test(last) && /^ハイトーン/.test(p)));
             var joinable = last && !/[。！？]$/.test(last) &&
               ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
                 (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
                 (/(で|に|を|が|は|の|へ|と|や|から|まで|〜|＋|／)$/.test(last) || katakanaCont ||
                  (/[一-龯]$/.test(last) && /^[一-龯]/.test(p) && last.length + p.length <= 8))) ||
-               (longJoin && last.length + p.length <= 20));
+               (longJoin && last.length + p.length <= (/^(カレー|矯正)/.test(p) ? 26 : 20)));
             if (joinable) phrases[phrases.length - 1] += p;
             else phrases.push(p);
           });
