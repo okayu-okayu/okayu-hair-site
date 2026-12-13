@@ -1336,6 +1336,36 @@
               (/過程も$/.test(last) && /^綺麗に/.test(p)) ||
               (/綺麗に$/.test(last) && /^見える/.test(p)) ||
               (/色落ち後の$/.test(last) && /^色味/.test(p)) ||
+                            (/プレ$/.test(last) && /^カウンセリング/.test(p)) ||
+              (/送信」$/.test(last) && /^用/.test(p)) ||
+              (/〜$/.test(last) && /^[0-9]/.test(p)) ||
+              (/単品$/.test(last) && /^メニュー/.test(p)) ||
+              (/ブリーチ$/.test(last) && /^なし/.test(p)) ||
+              (/ティー$/.test(last) && /^系/.test(p)) ||
+              (/料金$/.test(last) && /^タブ/.test(p)) ||
+              (/ガイド」$/.test(last) && /^を/.test(p)) ||
+              (/好み$/.test(last) && /^（/.test(p)) ||
+              (/落ちて$/.test(last) && /^ほしい/.test(p)) ||
+              (/ヶ月$/.test(last) && /^以内/.test(p)) ||
+              (/セルフカラーの$/.test(last) && /^履歴/.test(p)) ||
+              (/Instagramで$/.test(last) && /^発信/.test(p)) ||
+              (/中明度$/.test(last) && /^カラー/.test(p)) ||
+              (/変更は$/.test(last) && /^基本的/.test(p)) ||
+              (/無断$/.test(last) && /^キャンセル/.test(p)) ||
+              (/%の$/.test(last) && /^キャンセル/.test(p)) ||
+              (/欄の$/.test(last) && /^キャンセル/.test(p)) ||
+                            (/明る$/.test(last) && /^さ/.test(p)) ||
+              (/ミルク$/.test(last) && /^ティー/.test(p)) ||
+              (/シルバー$/.test(last) && /^系/.test(p)) ||
+              (/「ブリーチ$/.test(last) && /^回数/.test(p)) ||
+              (/施術$/.test(last) && /^スタイル/.test(p)) ||
+              (/ムラが出$/.test(last) && /^やすい/.test(p)) ||
+              (/^ムラ$/.test(last) && /^修正/.test(p)) ||
+              (/や中$/.test(last) && /^明度/.test(p)) ||
+              (/アクセス$/.test(last) && /^欄/.test(p)) ||
+              (/キャンセル$/.test(last) && /^ポリシー/.test(p)) ||
+              (/ロング$/.test(last) && /^料金/.test(p)) ||
+              (/ブロー$/.test(last) && /^代/.test(p)) ||
               (/は前$/.test(last) && /^処理/.test(p)));
             var joinable = last && !/[。！？]$/.test(last) &&
               ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
