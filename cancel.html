@@ -16,8 +16,8 @@
     font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
     color: #26303D;
     background: #E9EEF6 url("bg-holo-v1.jpg") center top / cover fixed no-repeat;
-    line-height: 2;
-    letter-spacing: 0.04em;
+    line-height: 1.95;
+    letter-spacing: 0.02em;
   }
   body::before {
     content: "";
@@ -33,9 +33,9 @@
   .back { display: inline-block; color: #33506F; text-decoration: none; font-size: 14px; margin-bottom: 18px; }
   h1 {
     text-align: center;
-    font-size: 30px;
+    font-size: 27px;
     font-weight: 700;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.16em;
     margin: 10px 0 26px;
     padding-bottom: 14px;
     border-bottom: 3px dotted #7FA3C4;
@@ -45,18 +45,18 @@
     border: 1px solid rgba(255,255,255,0.9);
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(69,104,141,0.10);
-    padding: 26px 22px 30px;
+    padding: 24px 18px 28px;
   }
-  p { margin: 0 0 22px; font-size: 16px; line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
+  p { margin: 0 0 20px; font-size: 15px; line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
   .nb { white-space: nowrap; }
   .fee-table { border: 1px solid #C9D4E2; border-radius: 10px; overflow: hidden; margin: 6px 0 22px; background: #FFFFFF; }
-  .fee-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 16px 18px; border-bottom: 1px solid #DCE4EF; }
+  .fee-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 15px 12px; font-size: 13.5px; letter-spacing: 0; border-bottom: 1px solid #DCE4EF; }
   .fee-row:last-child { border-bottom: none; }
   .fee-when { font-weight: 700; white-space: nowrap; }
-  .fee-amount { text-align: right; }
+  .fee-amount { text-align: right; white-space: nowrap; }
   .fee-amount b { font-weight: 700; border-bottom: 3px dotted #C0392B; padding-bottom: 1px; }
-  .note { color: #5A6B7D; font-size: 14.5px; }
-  .closing { border-top: 2px dotted #B9C9DC; padding-top: 22px; text-align: center; font-weight: 700; font-size: 17px; }
+  .note { color: #5A6B7D; font-size: 13.5px; }
+  .closing { border-top: 2px dotted #B9C9DC; padding-top: 22px; text-align: center; font-weight: 700; font-size: 15.5px; }
   .line-btn {
     display: block;
     margin-top: 26px;
@@ -97,32 +97,89 @@
 
 <script>
 (function () {
-  if (!("Segmenter" in Intl)) return;
-  var seg = new Intl.Segmenter("ja", { granularity: "word" });
-  var TAIL = /(せん|ません|おります|いたします|ございます|ください|いただく|いただき|いただける|おりますので|ますので|ですので|ます|です|でした|ましょう|ない|なく|たい|れる|られる|せる|させる|ている|ており|てい|て|で|に|を|は|が|の|と|も|へ|や|か|から|まで|より|ほど|など|だけ|しか|でも|ても|のに|ので|のに|ながら|つつ|たり|だり|ら|れ|る|た|だ|い|う|く|さ|し|す|つ|ぬ|ふ|む|ゆ|よ|わ)$/;
-  function chunkText(text) {
-    var parts = [];
-    var it = seg.segment(text);
-    for (var s of it) parts.push(s.segment);
-    var merged = [];
-    parts.forEach(function (p) {
-      var prev = merged[merged.length - 1];
-      if (prev !== undefined && (TAIL.test(p) || p.length <= 2 || /^[0-9０-９]+$/.test(p) || /^(回|日|名|％|%|円|分|時間|週間|ヶ月|か月)$/.test(p) || prev === "ご" || prev === "お" || /^[一-龠]$/.test(p))) {
-        merged[merged.length - 1] = prev + p;
-      } else if (prev !== undefined && /^[0-9０-９]+$/.test(prev)) {
-        merged[merged.length - 1] = prev + p;
-      } else {
-        merged.push(p);
+  var currentLang = "ja";
+  function segmentPhrases(text) {
+    try {
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        var seg = new Intl.Segmenter(currentLang, { granularity: "word" });
+        // 1) 「…」「…」『…』（…）は途中で割らない単位として先に切り出す
+        var units = [];
+        var re = /「[^」]{1,10}」|『[^』]{1,10}』|（[^）]{1,10}）/g;
+        var lastIdx = 0, m;
+        var pushWords = function (str) {
+          if (!str) return;
+          var it = seg.segment(str)[Symbol.iterator](), step;
+          while (!(step = it.next()).done) units.push(step.value.segment);
+        };
+        while ((m = re.exec(text)) !== null) {
+          pushWords(text.slice(lastIdx, m.index));
+          units.push(m[0]);
+          lastIdx = m.index + m[0].length;
+        }
+        pushWords(text.slice(lastIdx));
+
+        // 2) 句読点・閉じ括弧は前へ、開き括弧は次へくっつける
+        var merged = [];
+        var pendingOpen = "";
+        units.forEach(function (p) {
+          if (p === " " && currentLang === currentLang) return;
+          if (/^[「『（【¥]$/.test(p) || /^[0-9０-９]$/.test(p) || /^[大小新]$/.test(p)) { pendingOpen += p; return; }
+          p = pendingOpen + p; pendingOpen = "";
+          if (/^[、。！？：；・…」』）】＋／〜]+$/.test(p) && merged.length) merged[merged.length - 1] += p;
+          else merged.push(p);
+        });
+        if (pendingOpen) merged.push(pendingOpen);
+
+        if (merged.length > 1) {
+          // 3) 助詞・活用語尾・接尾語を前の文節へ寄せる（文節らしく）
+          var bunsetsu = [];
+          merged.forEach(function (p) {
+            var prev = bunsetsu[bunsetsu.length - 1] || "";
+            var glue = bunsetsu.length && !/[。！？]$/.test(prev) && (
+              /^[ぁ-ん][、。！？]?$/.test(p) ||
+              /^[ぁ-ん]{2}[、。！？]?$/.test(p) ||
+              (/^[一-龯]$/.test(p) && /[一-龯ぁ-ん]$/.test(prev)) ||
+              (/^[一-龯][ぁ-ん][、。！？・]?$/.test(p) && prev.length <= 8 && /[一-龯ぁ-んァ-ヶー]$/.test(prev)) ||
+              /^(をもって|もって|として|について|によって|において|に対して|ために|ように|こと|もの|とき|ところ)[、。！？]?$/.test(p) ||
+              (/^[A-Za-z][A-Za-z0-9]*$/.test(p) && prev.length <= 4 && /[一-龯ぁ-ん]$/.test(prev)) ||
+              /^(枠|日|時|分|円|名|回|つ|個|本|枚|％|%|ヶ月|週間|時間|だけ|のみ|ほど|くらい|すると|状態|ぐらい|など|まで|から|より|でも|では|には|ても|てもら|ていただ|いただ|ください|ます|です|ました|でした|ません|せん|ない|たい|れる|られる|おり|おります|いたし|いたします|ござい|ございます|あります|お願い|お願いいたします)[、。！？・]?$/.test(p) ||
+              /^[0-9０-９]+$/.test(p) && /第$/.test(prev)
+            );
+            // 「ご」「お」は次の語の頭に付ける（ご案内・ご希望を割らない）
+            if (p === "ご" || p === "お") {
+              bunsetsu.push(p);
+            } else if (glue) {
+              bunsetsu[bunsetsu.length - 1] += p;
+            } else if ((prev === "ご" || prev === "お")) {
+              bunsetsu[bunsetsu.length - 1] += p;
+            } else {
+              bunsetsu.push(p);
+            }
+          });
+
+          // 4) 短い文節同士だけ軽くまとめる。長くしすぎると行のムラが出るので上限は短め
+          var phrases = [];
+          bunsetsu.forEach(function (p) {
+            var last = phrases[phrases.length - 1];
+            var katakanaCont = last && /[ァ-ヶー]$/.test(last) && /^[ァ-ヶー]/.test(p);
+            var joinable = last && !/[。！？]$/.test(last) && last.length <= 6 &&
+              (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
+              (/(で|に|を|が|は|の|へ|と|や|から|まで|〜|＋|／)$/.test(last) || katakanaCont ||
+               (/[一-龯]$/.test(last) && /^[一-龯]/.test(p) && last.length + p.length <= 8));
+            if (joinable) phrases[phrases.length - 1] += p;
+            else phrases.push(p);
+          });
+          return phrases;
+        }
       }
-    });
-    return merged;
+    } catch (e) { /* fall through */ }
+    return text.match(/[^、。！？]+[、。！？]?/g) || [text];
   }
   document.querySelectorAll(".card p").forEach(function (p) {
-    var nodes = Array.prototype.slice.call(p.childNodes);
-    nodes.forEach(function (n) {
-      if (n.nodeType !== 3) return;
+    Array.prototype.slice.call(p.childNodes).forEach(function (n) {
+      if (n.nodeType !== 3 || !n.textContent.trim()) return;
       var frag = document.createDocumentFragment();
-      chunkText(n.textContent).forEach(function (c) {
+      segmentPhrases(n.textContent).forEach(function (c) {
         var sp = document.createElement("span");
         sp.className = "nb";
         sp.textContent = c;
