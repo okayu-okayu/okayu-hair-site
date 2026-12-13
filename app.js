@@ -1235,7 +1235,7 @@
   // ---------- Phrase chunking (line-break control) ----------
   // Splits Japanese/Chinese/Korean text into word-sized inline-block spans so
   // lines never break in the middle of a word (e.g. 変化 split across lines).
-  var PHRASE_SELECTORS = "#ba-intro, .ba-caption, .ba-note, .note, .faq-a, .faq-a p, .price-detail, .price-name, .price-group-title, .price-intro, .guide-family, .guide-menu, .photo-fade, .photo-fade-text, .photo-grid figcaption, .hero-photo figcaption, .guide-examples, .reel-card-note, .hero-lead, .hero-sub, .hero-note, .form-intro, .hero-points li, .hope-set-summary, .access-block p, .policy-text, .policy-closing, .policy-when, .policy-fee, #flow-steps li p, .slot-special";
+  var PHRASE_SELECTORS = "#ba-intro, .ba-caption, .ba-note, .note, .faq-a, .faq-a p, .price-detail, .price-name, .price-group-title, .price-intro, .guide-family, .guide-menu, .photo-fade, .photo-fade-text, .photo-grid figcaption, .hero-photo figcaption, .guide-examples, .reel-card-note, .hero-lead, .hero-sub, .hero-note, .profile-text, .form-intro, .hero-points li, .hope-set-summary, .access-block p, .policy-text, .policy-closing, .policy-when, .policy-fee, #flow-steps li p, .slot-special";
 
   function segmentPhrases(text) {
     try {

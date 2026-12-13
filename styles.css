@@ -1411,3 +1411,12 @@ body::before { animation: bg-drift 24s ease-in-out infinite alternate; }
 
 .policy-form-link { text-align: center; margin: 4px 0 14px; }
 .policy-form-link a { color: #9C4030; font-weight: 700; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Profile card (top) ---------- */
+.profile-card { display: flex; gap: 14px; align-items: flex-start; background: rgba(255,255,255,0.82); border: 1px solid var(--hairline); border-radius: 16px; padding: 16px; margin: 18px 0 4px; box-shadow: 0 4px 14px rgba(69,104,141,0.06); }
+.profile-img { width: 68px; height: 68px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 2px solid #FFFFFF; box-shadow: 0 2px 8px rgba(69,104,141,0.18); }
+.profile-body { min-width: 0; }
+.profile-name { font-family: var(--latin); font-size: 19px; font-weight: 600; letter-spacing: 0.04em; margin: 0 0 4px; color: #1E2A38; }
+.profile-name span { display: block; font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; color: #5A6B7D; margin-top: 2px; }
+.profile-text { font-size: 13.5px; line-height: 1.8; letter-spacing: 0.02em; color: #2E3A49; margin: 0 0 8px; }
+.profile-insta { font-size: 13px; font-weight: 700; color: #33506F; text-decoration: underline; text-underline-offset: 3px; }
