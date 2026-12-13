@@ -189,7 +189,9 @@
               (/必要な$/.test(last) && /^回数/.test(p)) ||
               (/ブリーチ$/.test(last) && /^何回/.test(p)) ||
               (/—$/.test(last) && /^—/.test(p)) ||
-              (/履歴からの$/.test(last) && /^ハイ/.test(p)));
+              (/履歴からの$/.test(last) && /^ハイ/.test(p)) ||
+              (/ブリーチ$/.test(last) && /^特化/.test(p)) ||
+              (/特化美容師、$/.test(last) && /^Okayu/.test(p)));
             var joinable = last && !/[。！？]$/.test(last) &&
               ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
                 (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
@@ -202,7 +204,7 @@
           // 5) 行幅を超える長い塊は単語の切れ目で分ける（塊の途中で割れるのを防ぐ）
           var out = [];
           phrases.forEach(function (ph) {
-            if (ph.length <= 20) { out.push(ph); return; }
+            if (ph.length <= 26) { out.push(ph); return; }
             var words = [];
             try {
               var wseg = new Intl.Segmenter("ja", { granularity: "word" });
