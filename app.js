@@ -1281,7 +1281,7 @@
               (/^[一-龯][ぁ-ん][、。！？・]?$/.test(p) && prev.length <= 8 && /[一-龯ぁ-んァ-ヶー]$/.test(prev)) ||
               /^(をもって|もって|として|について|によって|において|に対して|ために|ように|こと|もの|とき|ところ)[、。！？]?$/.test(p) ||
               (/^[A-Za-z][A-Za-z0-9]*$/.test(p) && prev.length <= 4 && /[一-龯ぁ-ん]$/.test(prev)) ||
-              /^(枠|日|時|分|円|名|回|つ|個|本|枚|％|%|ヶ月|週間|時間|だけ|のみ|ほど|くらい|すると|状態|ぐらい|など|まで|から|より|でも|では|には|ても|てもら|ていただ|いただ|ください|ます|です|ました|でした|ません|せん|ない|たい|れる|られる|おり|おります|いたし|いたします|ござい|ございます|あります|お願い|お願いいたします)[、。！？・]?$/.test(p) ||
+              /^(枠|日|時|分|円|名|回|つ|個|本|枚|％|%|ヶ月|週間|時間|だけ|のみ|ほど|くらい|すると|状態|ぐらい|など|まで|から|より|でも|では|には|ても|てもら|ていただ|いただ|ください|ます|です|ました|でした|ません|せん|ない|たい|れる|られる|おり|おります|いたし|いたします|ござい|ございます|ございますので|いただいております|承っております|あります|お願い|お願いいたします)[、。！？・]?$/.test(p) ||
               /^[0-9０-９]+$/.test(p) && /第$/.test(prev)
             );
             // 「ご」「お」は次の語の頭に付ける（ご案内・ご希望を割らない）
@@ -1301,10 +1301,17 @@
           bunsetsu.forEach(function (p) {
             var last = phrases[phrases.length - 1];
             var katakanaCont = last && /[ァ-ヶー]$/.test(last) && /^[ァ-ヶー]/.test(p);
-            var joinable = last && !/[。！？]$/.test(last) && last.length <= 6 &&
-              (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
-              (/(で|に|を|が|は|の|へ|と|や|から|まで|〜|＋|／)$/.test(last) || katakanaCont ||
-               (/[一-龯]$/.test(last) && /^[一-龯]/.test(p) && last.length + p.length <= 8));
+            // 「場合もございますので」「キャンセル料金を…」はひと繋がりにする
+            var longJoin = last && (/ございますので、?$/.test(p) ||
+              (/キャンセル$/.test(last) && /^料金/.test(p)) ||
+              (/(できる|となる)$/.test(last) && /^場合/.test(p)) ||
+              /^できる場合/.test(p) || p === "できる");
+            var joinable = last && !/[。！？]$/.test(last) &&
+              ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
+                (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
+                (/(で|に|を|が|は|の|へ|と|や|から|まで|〜|＋|／)$/.test(last) || katakanaCont ||
+                 (/[一-龯]$/.test(last) && /^[一-龯]/.test(p) && last.length + p.length <= 8))) ||
+               (longJoin && last.length + p.length <= 20));
             if (joinable) phrases[phrases.length - 1] += p;
             else phrases.push(p);
           });

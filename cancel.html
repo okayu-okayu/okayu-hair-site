@@ -47,7 +47,7 @@
     box-shadow: 0 10px 30px rgba(69,104,141,0.10);
     padding: 24px 18px 28px;
   }
-  p { margin: 0 0 20px; font-size: 15px; line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
+  p { margin: 0 0 20px; font-size: 14px; line-break: strict; word-break: auto-phrase; text-wrap: pretty; }
   .nb { white-space: nowrap; }
   .fee-table { border: 1px solid #C9D4E2; border-radius: 10px; overflow: hidden; margin: 6px 0 22px; background: #FFFFFF; }
   .fee-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 15px 12px; font-size: 13.5px; letter-spacing: 0; border-bottom: 1px solid #DCE4EF; }
@@ -87,7 +87,7 @@
       <div class="fee-row"><span class="fee-when">当日・無断キャンセル</span><span class="fee-amount">施術予定料金の<b>100%</b></span></div>
     </div>
     <p class="note">※体調不良等のやむを得ない場合でも、キャンセル料金が発生することがあります。</p>
-    <p>マンツーマンで施術させていただいており、1日数名限定の完全予約制となっております。ご予約枠はお客様のために確保しておりますので、大幅に遅れられる場合や直前のキャンセルなどに関しては別途料金が発生します。ご案内できる場合もあるので、遅れる場合はなるべく早めにご連絡いただくようお願いいたします。メニュー変更も分かり次第ご連絡いただけると嬉しいです。</p>
+    <p>マンツーマンで施術させていただいており、1日数名限定の完全予約制となっております。ご予約枠はお客様のために確保しておりますので、大幅に遅れられる場合や直前のキャンセルなどに関しては別途料金が発生します。ご案内できる場合もございますので、遅れる場合はなるべく早めにご連絡いただくようお願いいたします。メニュー変更も分かり次第ご連絡いただけると嬉しいです。</p>
     <p>無断キャンセルに関しては、悪質な場合、法的措置を取らせていただく場合もありますのでご承ください。</p>
     <p class="closing">以上をご理解いただいた上で、<br>ご予約をお願いいたします。</p>
   </div>
@@ -122,7 +122,7 @@
         var merged = [];
         var pendingOpen = "";
         units.forEach(function (p) {
-          if (p === " " && currentLang === currentLang) return;
+          if (p === " " && currentLang === "ja") return;
           if (/^[「『（【¥]$/.test(p) || /^[0-9０-９]$/.test(p) || /^[大小新]$/.test(p)) { pendingOpen += p; return; }
           p = pendingOpen + p; pendingOpen = "";
           if (/^[、。！？：；・…」』）】＋／〜]+$/.test(p) && merged.length) merged[merged.length - 1] += p;
@@ -142,7 +142,7 @@
               (/^[一-龯][ぁ-ん][、。！？・]?$/.test(p) && prev.length <= 8 && /[一-龯ぁ-んァ-ヶー]$/.test(prev)) ||
               /^(をもって|もって|として|について|によって|において|に対して|ために|ように|こと|もの|とき|ところ)[、。！？]?$/.test(p) ||
               (/^[A-Za-z][A-Za-z0-9]*$/.test(p) && prev.length <= 4 && /[一-龯ぁ-ん]$/.test(prev)) ||
-              /^(枠|日|時|分|円|名|回|つ|個|本|枚|％|%|ヶ月|週間|時間|だけ|のみ|ほど|くらい|すると|状態|ぐらい|など|まで|から|より|でも|では|には|ても|てもら|ていただ|いただ|ください|ます|です|ました|でした|ません|せん|ない|たい|れる|られる|おり|おります|いたし|いたします|ござい|ございます|あります|お願い|お願いいたします)[、。！？・]?$/.test(p) ||
+              /^(枠|日|時|分|円|名|回|つ|個|本|枚|％|%|ヶ月|週間|時間|だけ|のみ|ほど|くらい|すると|状態|ぐらい|など|まで|から|より|でも|では|には|ても|てもら|ていただ|いただ|ください|ます|です|ました|でした|ません|せん|ない|たい|れる|られる|おり|おります|いたし|いたします|ござい|ございます|ございますので|いただいております|承っております|あります|お願い|お願いいたします)[、。！？・]?$/.test(p) ||
               /^[0-9０-９]+$/.test(p) && /第$/.test(prev)
             );
             // 「ご」「お」は次の語の頭に付ける（ご案内・ご希望を割らない）
@@ -162,10 +162,17 @@
           bunsetsu.forEach(function (p) {
             var last = phrases[phrases.length - 1];
             var katakanaCont = last && /[ァ-ヶー]$/.test(last) && /^[ァ-ヶー]/.test(p);
-            var joinable = last && !/[。！？]$/.test(last) && last.length <= 6 &&
-              (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
-              (/(で|に|を|が|は|の|へ|と|や|から|まで|〜|＋|／)$/.test(last) || katakanaCont ||
-               (/[一-龯]$/.test(last) && /^[一-龯]/.test(p) && last.length + p.length <= 8));
+            // 「場合もございますので」「キャンセル料金を…」はひと繋がりにする
+            var longJoin = last && (/ございますので、?$/.test(p) ||
+              (/キャンセル$/.test(last) && /^料金/.test(p)) ||
+              (/(できる|となる)$/.test(last) && /^場合/.test(p)) ||
+              /^できる場合/.test(p) || p === "できる");
+            var joinable = last && !/[。！？]$/.test(last) &&
+              ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
+                (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
+                (/(で|に|を|が|は|の|へ|と|や|から|まで|〜|＋|／)$/.test(last) || katakanaCont ||
+                 (/[一-龯]$/.test(last) && /^[一-龯]/.test(p) && last.length + p.length <= 8))) ||
+               (longJoin && last.length + p.length <= 20));
             if (joinable) phrases[phrases.length - 1] += p;
             else phrases.push(p);
           });
