@@ -189,7 +189,7 @@
               (/必要な$/.test(last) && /^回数/.test(p)) ||
               (/ブリーチ$/.test(last) && /^何回/.test(p)) ||
               (/—$/.test(last) && /^—/.test(p)) ||
-              (/履歴からの$/.test(last) && /^ハイトーン/.test(p)));
+              (/履歴からの$/.test(last) && /^ハイ/.test(p)));
             var joinable = last && !/[。！？]$/.test(last) &&
               ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
                 (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
