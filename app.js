@@ -1304,8 +1304,13 @@
             // 「場合もございますので」「キャンセル料金を…」はひと繋がりにする
             var longJoin = last && (/ございますので、?$/.test(p) ||
               (/キャンセル$/.test(last) && /^料金/.test(p)) ||
-              (/(できる|となる)$/.test(last) && /^場合/.test(p)) ||
-              /^できる場合/.test(p) || p === "できる");
+              (/(できる|となる|難しい)$/.test(last) && /^場合/.test(p)) ||
+              /^できる場合/.test(p) || p === "できる" ||
+              /・$/.test(last) ||
+              (/空き$/.test(last) && /^状況/.test(p)) ||
+              (/ハイ$/.test(last) && /^トーン/.test(p)) ||
+              (/(ござい|いただいて|になり)$/.test(last) && /^(ます|おります)/.test(p)) ||
+              (/添い$/.test(last) && /^やすい/.test(p)));
             var joinable = last && !/[。！？]$/.test(last) &&
               ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
                 (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
@@ -1315,7 +1320,24 @@
             if (joinable) phrases[phrases.length - 1] += p;
             else phrases.push(p);
           });
-          return phrases;
+          // 5) 行幅を超える長い塊は単語の切れ目で分ける（塊の途中で割れるのを防ぐ）
+          var out = [];
+          phrases.forEach(function (ph) {
+            if (ph.length <= 20) { out.push(ph); return; }
+            var words = [];
+            try {
+              var wseg = new Intl.Segmenter("ja", { granularity: "word" });
+              for (var w of wseg.segment(ph)) words.push(w.segment);
+            } catch (e2) { words = [ph]; }
+            var cur = "";
+            words.forEach(function (w) {
+              if (cur && cur.length + w.length > 16 && !/[・（]$/.test(cur) && !/^[、。）・]/.test(w)) {
+                out.push(cur); cur = w;
+              } else cur += w;
+            });
+            if (cur) out.push(cur);
+          });
+          return out;
         }
       }
     } catch (e) { /* fall through */ }
