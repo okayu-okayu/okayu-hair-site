@@ -1330,7 +1330,9 @@
               (/—$/.test(last) && /^—/.test(p)) ||
               (/履歴からの$/.test(last) && /^ハイ/.test(p)) ||
               (/ブリーチ$/.test(last) && /^特化/.test(p)) ||
-              (/特化美容師、$/.test(last) && /^Okayu/.test(p)));
+              (/特化美容師、$/.test(last) && /^Okayu/.test(p)) ||
+              (/特化$/.test(last) && /^美容師/.test(p)) ||
+              (/美容師、$/.test(last) && /^Okayu/.test(p)));
             var joinable = last && !/[。！？]$/.test(last) &&
               ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
                 (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
