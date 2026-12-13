@@ -1490,3 +1490,6 @@ input[type="text"], input[type="tel"], input[type="date"], select, textarea { fo
 
 .profile-hobby { margin-top: 6px; }
 .profile-hobby2 { margin-top: 6px; }
+
+.guide-family { border-bottom: 1.5px solid rgba(30,79,163,0.75); }
+.guide-count { border-bottom-color: rgba(30,79,163,0.55); }
