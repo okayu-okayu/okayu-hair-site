@@ -1510,3 +1510,5 @@ input[type="text"], input[type="tel"], input[type="date"], select, textarea { fo
 
 .hero-logo { margin: 14px 0 34px; }
 .hero-logo img { display: block; width: 100%; height: auto; }
+
+.hero-logo { margin-top: 58px; }
