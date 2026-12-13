@@ -1434,3 +1434,6 @@ input[type="text"], input[type="tel"], input[type="date"], select, textarea { fo
 .hist-q { font-size: 14px; margin-bottom: 8px; }
 .hist-group { padding: 12px 12px 14px; margin: 10px 0; }
 .duration-note { font-size: 13px; line-height: 1.9; }
+
+.hope-note { margin-bottom: 28px; }
+.duration-note { margin-top: 18px; }
