@@ -96,7 +96,7 @@ window.OKAYU_I18N = {
       dmNote: "InstagramのDMで送りたい方は、［文面をコピー］して貼り付けてください。",
       faqTitle: "よくあるご質問",
       priceTitle: "料金",
-      priceIntro: "※ブリーチメニューは前処理＋ケアブリーチ＋トリートメント込みの価格です。",
+      priceIntro: "※ブリーチメニューは、前処理＋ケアブリーチ＋トリートメント込みの価格です。",
       guideTitle: "ブリーチ回数の目安ガイド",
       priceCtaText: "まずは空き状況をご確認ください。",
       priceCtaBtn: "空き状況を見て希望を送る →",

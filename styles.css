@@ -1477,3 +1477,8 @@ input[type="text"], input[type="tel"], input[type="date"], select, textarea { fo
 .price-intro { font-size: 12.5px; line-height: 1.8; margin: 0 0 6px; }
 
 .profile-text { white-space: pre-line; }
+
+.fade-intro { font-size: 13.5px; line-height: 1.95; }
+.guide-row-head { border-bottom: 1px dotted rgba(69,104,141,0.45); padding-bottom: 6px; margin-bottom: 8px; flex-wrap: nowrap; }
+.guide-family { font-size: 12.5px; letter-spacing: 0.01em; white-space: nowrap; text-decoration: none; flex: 1 1 auto; }
+.guide-count { font-size: 13.5px; }

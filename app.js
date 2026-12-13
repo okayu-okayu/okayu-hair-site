@@ -1235,7 +1235,7 @@
   // ---------- Phrase chunking (line-break control) ----------
   // Splits Japanese/Chinese/Korean text into word-sized inline-block spans so
   // lines never break in the middle of a word (e.g. 変化 split across lines).
-  var PHRASE_SELECTORS = "#ba-intro, .ba-caption, .ba-note, .note, .faq-a, .faq-a p, .price-detail, .price-name, .price-group-title, .price-intro, .guide-family, .guide-menu, .photo-fade, .photo-fade-text, .photo-grid figcaption, .hero-photo figcaption, .guide-examples, .reel-card-note, .hero-lead, .hero-sub, .hero-note, .profile-text, .profile-lead, .profile-list li, .form-intro, .hero-points li, .hope-set-summary, .access-block p, .policy-text, .policy-closing, .policy-when, .policy-fee, #flow-steps li p, .slot-special";
+  var PHRASE_SELECTORS = "#ba-intro, .ba-caption, .ba-note, .note, .faq-a, .faq-a p, .price-detail, .price-name, .price-group-title, .price-intro, .guide-family, .guide-menu, .photo-fade, .photo-fade-text, .photo-grid figcaption, .hero-photo figcaption, .guide-examples, .reel-card-note, .hero-lead, .hero-sub, .hero-note, .profile-text, .profile-lead, .profile-list li, .form-intro, .hero-points li, .hope-set-summary, .access-block p, .policy-text, .policy-closing, .policy-when, .policy-fee, #flow-steps li p, .slot-special, .fade-intro, #guide-intro";
 
   function segmentPhrases(text) {
     try {
@@ -1332,7 +1332,11 @@
               (/ブリーチ$/.test(last) && /^特化/.test(p)) ||
               (/特化美容師、$/.test(last) && /^Okayu/.test(p)) ||
               (/特化$/.test(last) && /^美容師/.test(p)) ||
-              (/美容師、$/.test(last) && /^Okayu/.test(p)));
+              (/美容師、$/.test(last) && /^Okayu/.test(p)) ||
+              (/過程も$/.test(last) && /^綺麗に/.test(p)) ||
+              (/綺麗に$/.test(last) && /^見える/.test(p)) ||
+              (/色落ち後の$/.test(last) && /^色味/.test(p)) ||
+              (/は前$/.test(last) && /^処理/.test(p)));
             var joinable = last && !/[。！？]$/.test(last) &&
               ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
                 (last.length + p.length <= (katakanaCont ? 14 : 10)) &&
