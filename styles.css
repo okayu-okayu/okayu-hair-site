@@ -1487,3 +1487,6 @@ input[type="text"], input[type="tel"], input[type="date"], select, textarea { fo
 .guide-row-head { border-bottom: none; padding-bottom: 0; margin-bottom: 10px; }
 .guide-family { flex: 0 1 auto; border-bottom: 1px dotted rgba(69,104,141,0.55); padding-bottom: 4px; }
 .guide-count { margin-left: auto; border-bottom: 1px dotted rgba(69,104,141,0.55); padding-bottom: 4px; }
+
+.profile-hobby { margin-top: 6px; }
+.profile-hobby2 { margin-top: 6px; }
