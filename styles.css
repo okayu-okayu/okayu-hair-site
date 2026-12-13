@@ -1493,3 +1493,11 @@ input[type="text"], input[type="tel"], input[type="date"], select, textarea { fo
 
 .guide-family { border-bottom: 1.5px solid rgba(30,79,163,0.75); }
 .guide-count { border-bottom-color: rgba(30,79,163,0.55); }
+
+.hero-title { font-family: "Fredoka", "Zen Maru Gothic", sans-serif; margin: 18px 0 14px; }
+.ht-main { font-size: clamp(33px, 10.6vw, 54px); font-weight: 700; letter-spacing: 0.01em; line-height: 1.15; color: #22262B; }
+.ht-sub { font-size: clamp(27px, 8.6vw, 44px); font-weight: 600; line-height: 1.25; color: #1E4FA3; margin-left: 0.7em; }
+.ht-spice { background: linear-gradient(92deg, #7B7FE0 0%, #C77FD8 30%, #6FD3C9 55%, #A8E063 80%, #F2A7C3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ht-through { display: flex; align-items: center; gap: 14px; margin-top: 18px; font-size: clamp(12px, 3.6vw, 16px); font-weight: 600; letter-spacing: 0.32em; color: #22262B; white-space: nowrap; }
+.ht-rule { flex: 1 1 auto; height: 2px; background: #22262B; }
+.hero-subtitle { font-family: "Zen Maru Gothic", sans-serif; font-size: 14.5px; font-weight: 700; letter-spacing: 0.14em; text-align: center; margin: 22px 0 40px; }
