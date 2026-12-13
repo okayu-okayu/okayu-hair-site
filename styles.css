@@ -1437,3 +1437,24 @@ input[type="text"], input[type="tel"], input[type="date"], select, textarea { fo
 
 .hope-note { margin-bottom: 28px; }
 .duration-note { margin-top: 18px; }
+
+
+/* ---------- Price compact ---------- */
+.price-group-title { font-size: 16.5px; margin: 24px 0 10px; }
+.price-item { padding: 13px 14px 12px; margin: 8px 0; }
+.price-name { font-size: 15px; }
+.price-detail { font-size: 12.5px; line-height: 1.7; margin: 4px 0 8px; }
+.price-meta { padding-top: 8px; }
+.price-amount { font-size: 25px; }
+.price-duration { font-size: 11.5px; padding: 3px 10px; }
+.price-intro { font-size: 13px; line-height: 1.85; }
+#price-notes { margin-top: 18px; }
+#price-notes .note { font-size: 13px; line-height: 1.9; margin: 0 0 14px; }
+#price-notes .payment-note { font-weight: 700; color: #7A2E22; text-decoration: underline dotted #C0392B 2px; text-underline-offset: 6px; }
+.guide-title { font-size: 17px; letter-spacing: 0.08em; }
+#guide-intro { font-size: 13.5px; line-height: 1.9; letter-spacing: 0.02em; }
+.guide-row { padding: 12px 2px; }
+.guide-family { font-size: 13.5px; }
+.guide-count { font-size: 16px; }
+.guide-examples { font-size: 12px; line-height: 1.8; margin: 4px 0 6px; }
+.guide-menu { font-size: 12px; line-height: 1.9; }

@@ -932,7 +932,7 @@
     notes.innerHTML = "";
     var L = loc();
     var priceNotes = (L && L.priceNotes) || DATA.priceNotes || [];
-    priceNotes.forEach(function (n) { notes.appendChild(el("p", "note", n)); });
+    priceNotes.forEach(function (n, i) { notes.appendChild(el("p", i === priceNotes.length - 1 ? "note payment-note" : "note", n)); });
   }
 
   function renderAccess() {
