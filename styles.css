@@ -1091,7 +1091,7 @@ body {
   border: 1px solid rgba(255,255,255,0.9);
   border-radius: 20px;
   padding: 34px 18px 40px;
-  margin: 18px -6px 0;
+  margin: 30px -6px 14px;
   box-shadow: 0 10px 30px rgba(69,104,141,0.10);
 }
 .section {
