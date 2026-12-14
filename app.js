@@ -1370,8 +1370,8 @@
               (/670$/.test(last) && /^-/.test(p)) ||
               (/-$/.test(last) && /^0901/.test(p)) ||
               (/姫路市$/.test(last) && /^西二階町/.test(p)) ||
-              (/121$/.test(last) && /^番地/.test(p)) ||
-              (/番地Mep$/.test(last) && /^大手前/.test(p)) ||
+              (/西二階町$/.test(last) && /^121番地/.test(p)) ||
+              (/Mep$/.test(last) && /^大手前/.test(p)) ||
               (/大手前$/.test(last) && /^ビル/.test(p)) ||
               (/ビル$/.test(last) && /^2F/.test(p)) ||
               (/原則$/.test(last) && /^1回/.test(p)) ||

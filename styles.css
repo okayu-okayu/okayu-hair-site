@@ -1517,3 +1517,5 @@ input[type="text"], input[type="tel"], input[type="date"], select, textarea { fo
 .profile-hobby { margin-top: 4px; }
 
 .faq-a { font-size: 13.5px; line-height: 1.95; }
+
+.access-block p { font-size: 15px; letter-spacing: 0.01em; }
