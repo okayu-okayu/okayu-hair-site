@@ -1634,6 +1634,14 @@
       var tab = params.get("tab");
       if (tab && ["availability", "styles", "price", "access", "flow"].indexOf(tab) !== -1) {
         switchTab(tab);
+        if (tab === "availability") {
+          var scrollToCalendar = function () {
+            var panel = document.getElementById("panel-availability");
+            if (panel) panel.scrollIntoView({ behavior: "auto", block: "start" });
+          };
+          setTimeout(scrollToCalendar, 60);
+          setTimeout(scrollToCalendar, 700);
+        }
       }
       if (params.get("goto") === "form" || window.location.hash === "#form-card") {
         setTimeout(function () {
