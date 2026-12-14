@@ -227,6 +227,32 @@
               (/キャンセル$/.test(last) && /^ポリシー/.test(p)) ||
               (/ロング$/.test(last) && /^料金/.test(p)) ||
               (/ブロー$/.test(last) && /^代/.test(p)) ||
+                            (/^〒$/.test(last) && /^[0-9]/.test(p)) ||
+              (/670$/.test(last) && /^-/.test(p)) ||
+              (/-$/.test(last) && /^0901/.test(p)) ||
+              (/姫路市$/.test(last) && /^西二階町/.test(p)) ||
+              (/121$/.test(last) && /^番地/.test(p)) ||
+              (/番地Mep$/.test(last) && /^大手前/.test(p)) ||
+              (/大手前$/.test(last) && /^ビル/.test(p)) ||
+              (/ビル$/.test(last) && /^2F/.test(p)) ||
+              (/原則$/.test(last) && /^1回/.test(p)) ||
+              (/キャンセルなど$/.test(last) && /^に/.test(p)) ||
+              (/遅れる$/.test(last) && /^場合は/.test(p)) ||
+              (/早めに$/.test(last) && /^ご連絡/.test(p)) ||
+              (/ご連絡$/.test(last) && /^いただくよう/.test(p)) ||
+              (/いただくよう$/.test(last) && /^お願い/.test(p)) ||
+              (/お願い$/.test(last) && /^いたします/.test(p)) ||
+              (/メニュー$/.test(last) && /^変更も/.test(p)) ||
+              (/変更も$/.test(last) && /^分かり/.test(p)) ||
+              (/分かり$/.test(last) && /^次第/.test(p)) ||
+              (/法的$/.test(last) && /^措置/.test(p)) ||
+              (/措置を$/.test(last) && /^取らせて/.test(p)) ||
+              (/取らせて$/.test(last) && /^いただく/.test(p)) ||
+              (/いただく$/.test(last) && /^場合も/.test(p)) ||
+              (/ご希望日があれば$/.test(last) && /^ご相談ください/.test(p)) ||
+              (/ご案内できない$/.test(last) && /^場合も/.test(p)) ||
+              (/場合も$/.test(last) && /^ございます/.test(p)) ||
+              (/ただし、$/.test(last) && /^ご案内/.test(p)) ||
               (/は前$/.test(last) && /^処理/.test(p)));
             var joinable = last && !/[。！？]$/.test(last) &&
               ((last.length <= 6 && !(/の$/.test(last) && /^[ァ-ヶー]{4,}$/.test(p)) &&
