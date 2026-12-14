@@ -135,7 +135,7 @@
           var bunsetsu = [];
           merged.forEach(function (p) {
             var prev = bunsetsu[bunsetsu.length - 1] || "";
-            var glue = bunsetsu.length && !/[。！？]$/.test(prev) && (
+            var glue = bunsetsu.length && !/[。！？]$/.test(prev) && !/番地$/.test(prev) && (
               /^[ぁ-ん][、。！？]?$/.test(p) ||
               /^[ぁ-ん]{2}[、。！？]?$/.test(p) ||
               (/^[一-龯]$/.test(p) && /[一-龯ぁ-ん]$/.test(prev)) ||
